@@ -811,7 +811,7 @@
       "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
     }
   },
-  "grainForms": ["Vollkorn", "Korn", "Körner"],
+  "grainForms": ["Vollkorn"],
   "wordSources": {
     "Mehl": ["foodlabel-0.1"],
     "Mehle": ["foodlabel-0.1"],

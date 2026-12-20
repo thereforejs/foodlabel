@@ -475,6 +475,32 @@ describe("forms of a cereal", () => {
     expect(detect(name)).toEqual({ allergens, unknown: [] });
   });
 
+  test.each<[string, AllergenId[]]>([
+    ["Sesamkörner", ["sesame"]],
+    ["Sonnenblumenkörner", none],
+    ["Kürbiskörner", none],
+    ["Leinkörner", none],
+    ["Mohnkörner", none],
+    ["Hanfkörner", none],
+  ])("seed grains %s are the seed", (name, allergens) => {
+    expect(detect(name)).toEqual({ allergens, unknown: [] });
+  });
+
+  test.each(["Körner", "Korn", "Grieß Kokos", "Körner Mais", "Mehl Kokos"])(
+    "%s keeps its cereal: a base only counts in the same word or right before",
+    (name) => {
+      expect(detect(name).allergens).toContain("gluten");
+    },
+  );
+
+  test.each([
+    ["Kokos-Grieß", none],
+    ["Mais Grieß", none],
+    ["Weizen Kokosgrieß", ["gluten"]],
+  ] as [string, AllergenId[]][])("%s", (name, allergens) => {
+    expect(detect(name)).toEqual({ allergens, unknown: [] });
+  });
+
   test("Grieß alone is wheat semolina", () => {
     expect(declare("Grieß")).toBe("Wasser, GRIESS (WEIZEN)");
   });

@@ -21,7 +21,7 @@ export interface AllergenVocabulary {
    * "Vanillegrieß" stays wheat. `grain` (cereals, pseudo-cereals) also makes grain forms.
    */
   bases?: Record<string, { grain?: boolean; source: string }>;
-  /** Forms only a cereal or pseudo-cereal is made into: "Vollkorn", "Korn". */
+  /** Forms only a cereal or pseudo-cereal is made into: "Vollkorn". */
   grainForms?: string[];
   /** Citation of each source, by key. */
   sources?: Record<string, string>;

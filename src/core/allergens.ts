@@ -33,7 +33,7 @@ interface Entry {
   kind?: string;
   /** "Mehl", "Grieß": names a cereal unless the name names what it is made of. */
   form?: true;
-  /** A form only a cereal or pseudo-cereal is made into: "Vollkorn", "Korn". */
+  /** A form only a cereal or pseudo-cereal is made into: "Vollkorn". */
   grainForm?: true;
   /** What a form can be made of: "Kokos" (Kokosgrieß), "Mais"; a grain also for grain forms. */
   base?: "base" | "grain";
@@ -139,26 +139,28 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
 
   return function detect(name: string): AllergenMatch {
     const { text, origin } = normalizeWithOrigin(name.normalize("NFC"));
-    const parts: { at: number; best: Split }[] = [];
+    const parts: { at: number; best: Split; before?: Split }[] = [];
     const unknown: string[] = [];
+    let before: Split | undefined;
     for (const match of text.matchAll(/[^\s-]+/g)) {
       const word = match[0];
-      if (/^\d+$/.test(word)) continue;
-      const best = split(word);
-      if (best) parts.push({ at: match.index, best });
-      else unknown.push(word);
+      const best = /^\d+$/.test(word) ? undefined : split(word);
+      if (best) parts.push({ at: match.index, best, before });
+      else if (!/^\d+$/.test(word)) unknown.push(word);
+      before = best;
     }
-    // A form names a cereal unless some part of the name names what it is made of: "Kokos-Grieß"
-    // is coconut and "Dinkel Vollkornmehl" spelt, but "Vanillegrieß" and "Hefe Vollkornmehl" are
-    // still cereal (Leitsätze für Brot und Kleingebäck 1.1.9, 1.1.10; Feine Backwaren 1.1.8).
-    const based = LEVELS.map((level) => parts.some(({ best }) => best.based[level]));
-    const named = (found: Found) => !based[levelOf(found.entry)];
+    // A form names a cereal unless its own word or the part right before it names what it is made
+    // of: "Kokosgrieß", "Kokos-Grieß" and "Dinkel Vollkornmehl" are coconut and spelt, but
+    // "Vanillegrieß", "Grieß Kokos" and "Hefe Vollkornmehl" are still cereal (Leitsätze für Brot und
+    // Kleingebäck 1.1.9, 1.1.10; Feine Backwaren 1.1.8).
     const pieces: AllergenPiece[] = parts
-      .flatMap(({ at, best }) =>
-        [...best.pieces, ...best.bare.filter(named)].map((found) => ({
-          at,
-          found,
-        })),
+      .flatMap(({ at, best, before }) =>
+        [...best.pieces, ...best.bare.filter((found) => !before?.based[levelOf(found.entry)])].map(
+          (found) => ({
+            at,
+            found,
+          }),
+        ),
       )
       .flatMap(({ at, found: { start, end, entry } }) =>
         entry.allergens.map((allergen) => {
