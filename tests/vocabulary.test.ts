@@ -365,6 +365,89 @@ describe("compound foods stay unknown", () => {
   });
 });
 
+// Leitsätze für Brot und Kleingebäck 1.1.9: Mehl, Grieß, Schrot ... are forms of a cereal. Alone or
+// with qualifiers they name the cereal; after a food they add nothing.
+describe("forms of a cereal", () => {
+  test.each([
+    "Mehl",
+    "Vollkornmehl",
+    "Vollkornschrot",
+    "Backschrot",
+    "Schrot",
+    "Kleie",
+    "Speisekleie",
+    "Flocken",
+    "Keime",
+    "Dunst",
+    "Sauerteig",
+    "Vollkorn",
+    "Mehl Type 550",
+    "Trockensauerteig",
+  ])("%s alone names a cereal and is refused until it is named", (name) => {
+    expect(detect(name).allergens).toEqual(["gluten"]);
+    expect(() => declare(name)).toThrow(name);
+  });
+
+  test("Grieß alone is wheat semolina", () => {
+    expect(declare("Grieß")).toBe("Wasser, GRIESS (WEIZEN)");
+  });
+
+  test.each<[string, AllergenId[]]>([
+    ["Weizenmehl", ["gluten"]],
+    ["Dinkelgrieß", ["gluten"]],
+    ["Haferflocken", ["gluten"]],
+    ["Weizenkeime", ["gluten"]],
+    ["Roggensauerteig", ["gluten"]],
+    ["Roggenvollkornschrot", ["gluten"]],
+    ["Kokosgrieß", none],
+    ["Kokosnussgrieß", none],
+    ["Kokosraspelgrieß", none],
+    ["Kokosflocken", none],
+    ["Amaranthgrieß", none],
+    ["Quinoagrieß", none],
+    ["Sorghumgrieß", none],
+    ["Tapiokagrieß", none],
+    ["Kartoffelgrieß", none],
+    ["Sonnenblumengrieß", none],
+    ["Kürbisgrieß", none],
+    ["Mohngrieß", none],
+    ["Chiagrieß", none],
+    ["Hanfgrieß", none],
+    ["Kastaniengrieß", none],
+    ["Erbsengrieß", none],
+    ["Kichererbsengrieß", none],
+    ["Kakaogrieß", none],
+    ["Maisdunst", none],
+    ["Reisdunst", none],
+    ["Hirsedunst", none],
+    ["Buchweizendunst", none],
+    ["Maisgrieß", none],
+    ["Reisgrieß", none],
+    ["Hirsegrieß", none],
+    ["Buchweizengrieß", none],
+    ["Reissauerteig", none],
+    ["Hefeflocken", none],
+    ["Mandelmehl", ["nuts"]],
+    ["Haselnussgrieß", ["nuts"]],
+    ["Pistaziengrieß", ["nuts"]],
+    ["Sojagrieß", ["soybeans"]],
+    ["Sesamgrieß", ["sesame"]],
+    ["Lupinenmehl", ["lupin"]],
+    ["Senfkörner", ["mustard"]],
+    ["Malzmehl", ["gluten"]],
+  ])("%s", (name, allergens) => {
+    expect(detect(name)).toEqual({ allergens, unknown: [] });
+  });
+
+  test.each([
+    ["Dinkelgrieß", "Wasser, DINKELGRIESS (WEIZEN)"],
+    ["Kokosgrieß", "Wasser, Kokosgrieß"],
+    ["Haselnussgrieß", "Wasser, HASELNUSSGRIESS"],
+  ])("%s -> %s", (name, text) => {
+    expect(declare(name)).toBe(text);
+  });
+});
+
 describe("the vocabulary itself", () => {
   const allergenWords = ALLERGEN_IDS.flatMap((id) => [
     ...vocabulary.allergens[id].terms,
@@ -382,14 +465,10 @@ describe("the vocabulary itself", () => {
     "erdmandel",
     "erdmandeln",
     "buchweizen",
-    "maisgriess",
-    "reisgriess",
     "schmalz",
     "erbseneiweiss",
     "kartoffeleiweiss",
     "reiseiweiss",
-    "hirsegriess",
-    "buchweizengriess",
   ];
 
   const words = (id: AllergenId) => [
@@ -418,8 +497,8 @@ describe("the vocabulary itself", () => {
     expect(lost).toEqual([]);
   });
 
-  test("a neutral word hides no allergen word, except the traps and the letters 'ei'", () => {
-    const hiding = vocabulary.neutral
+  test("a neutral word or qualifier hides no allergen word, except the traps and the letters 'ei'", () => {
+    const hiding = [...vocabulary.neutral, ...(vocabulary.qualifiers ?? [])]
       .map(normalizeTerm)
       .filter((word) => !traps.includes(word))
       .filter((word) => allergenWords.some((term) => term !== "ei" && word.includes(term)));
@@ -437,9 +516,11 @@ describe("the vocabulary itself", () => {
   test("every word names its source, and every source is listed", () => {
     const words = [
       ...vocabulary.neutral,
+      ...(vocabulary.qualifiers ?? []),
       ...ALLERGEN_IDS.flatMap((id) => [
         ...vocabulary.allergens[id].terms,
         ...Object.keys(vocabulary.allergens[id].indirect ?? {}),
+        ...Object.keys(vocabulary.allergens[id].forms ?? {}),
       ]),
     ];
     const cited = vocabulary.wordSources ?? {};

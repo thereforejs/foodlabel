@@ -14,6 +14,8 @@ export interface AllergenVocabulary {
   allergens: Record<AllergenId, AllergenWords>;
   /** Pieces without an allergen, and whole words that must never match one. */
   neutral: string[];
+  /** Pieces that name no food ("Vollkorn", "Speise", "Type"); see `AllergenWords.forms`. */
+  qualifiers?: string[];
   /** Citation of each source, by key. */
   sources?: Record<string, string>;
   /** The keys of `sources` each word comes from. */
@@ -31,6 +33,11 @@ export interface AllergenWords {
    * "Grieß (WEIZEN)". `null` when the source is open ("Malz" can be barley or wheat).
    */
   indirect?: Record<string, string | null>;
+  /**
+   * Processed forms ("Mehl", "Grieß") with the word to add like `indirect`. They name the allergen
+   * only when the word names no food before them: "Vollkornmehl" is cereal, "Kokosgrieß" is not.
+   */
+  forms?: Record<string, string | null>;
   /** Added to an E number, "E 322 (SOJA)". Missing where the allergen has to name its kind. */
   short?: string;
   /** Terms of the same kind as another term: "Haselnüsse" -> "Haselnuss", "Hartweizen" -> "Weizen". */

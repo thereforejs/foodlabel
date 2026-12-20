@@ -304,6 +304,13 @@ order by weight; `smallIngredientsAnyOrder` only allows a stable alternative (e.
 - **Annex II is exhaustive.** Buckwheat, coconut, poppy, nutmeg, pine nuts, tiger nut, maize, rice,
   millet, sorghum, teff, amaranth and quinoa are not allergens. Peanut is its own group, not a tree nut. "Ei"
   means eggs of all poultry, "Milch" milk of all farmed animals.
+- **Form and qualifier words.** "Mehl", "Grieß", "Dunst", "Schrot", "Backschrot", "Kleie", "Flocken",
+  "Keim(e)", "Vollkorn", "Korn", "Körner" and "Sauerteig" are forms of a cereal (Leitsätze für Brot und
+  Kleingebäck 1.1.5, 1.1.9, 1.1.10); "Vollkorn", "Speise", "Type", "Pulver", "Trocken" and the like are
+  qualifiers that name no food. A word made only of forms and qualifiers names a cereal: gluten,
+  refused with `allergen.sourceMissing` until the cereal is named ("Vollkornmehl", "Mehl Type 550"),
+  except "Grieß", which is declared as wheat. After a food the form adds nothing: "Kokosgrieß" is
+  coconut, "Dinkelgrieß" is wheat, "Haselnussgrieß" is nuts.
 - **No exception for**: refined peanut oil, soy lecithin, malt extract (barley), wheat starch, sesame
   oil.
 - **Allergens beat every exception.** Class names, processing aids, carry-over, carriers and the 2 %
