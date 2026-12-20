@@ -11,6 +11,7 @@ import {
   sum,
   toDecimalString,
 } from "@thereforejs/decy";
+import { labelName } from "./names.ts";
 import additivesDe from "../additives/de.json" with { type: "json" };
 import allergensDe from "../allergens/de.json" with { type: "json" };
 import { ALLERGEN_IDS } from "../allergens/ids.ts";
@@ -100,12 +101,13 @@ function resolve(
     // A raw material's own amount covers its whole ingredient list; amounts below it are included.
     const sulphite = inheritedSulphite ?? own;
     if (!ingredient.children?.length) {
+      const name = labelName(ingredient.name);
       const additive = catalog.identify(ingredient, at);
-      const match = detect(ingredient.name);
-      const unknown = additive && catalog.knows(ingredient.name) ? [] : match.unknown;
+      const match = detect(name);
+      const unknown = additive && catalog.knows(name) ? [] : match.unknown;
       return [
         {
-          name: ingredient.name,
+          name,
           path: at,
           weight,
           ...match,
@@ -130,7 +132,12 @@ function resolve(
     // A product made of one ingredient is that ingredient: "Sauerteig" declares "Roggenmehl, Wasser".
     const isProduct = parent === undefined && ingredients.length === 1;
     return (ingredient.group ?? options.group) && !isProduct
-      ? [{ ...toGroup(ingredient.name, at, weight, present(children)), quid: ingredient.quid }]
+      ? [
+          {
+            ...toGroup(labelName(ingredient.name), at, weight, present(children)),
+            quid: ingredient.quid,
+          },
+        ]
       : children;
   });
   return merge(items);
