@@ -379,13 +379,58 @@ describe("forms of a cereal", () => {
     "Flocken",
     "Keime",
     "Dunst",
-    "Sauerteig",
     "Vollkorn",
-    "Mehl Type 550",
-    "Trockensauerteig",
   ])("%s alone names a cereal and is refused until it is named", (name) => {
     expect(detect(name).allergens).toEqual(["gluten"]);
     expect(() => declare(name)).toThrow(name);
+  });
+
+  test.each([
+    "Dinkel-Vollkornmehl",
+    "Dinkel Vollkornmehl",
+    "Dinkel-Vollkornflocken",
+    "Dinkel Mehl",
+  ])("a cereal in another part of the name decides: %s", (name) => {
+    expect(declare(name)).toBe(`Wasser, ${name.toUpperCase()} (WEIZEN)`);
+  });
+
+  test.each([
+    ["Emmer-Vollkornmehl", "Wasser, EMMER-VOLLKORNMEHL (WEIZEN)"],
+    ["Roggen Grieß", "Wasser, ROGGEN GRIESS"],
+    ["Mais Grieß", "Wasser, Mais Grieß"],
+    ["Kokos-Grieß", "Wasser, Kokos-Grieß"],
+    ["Hirse Grieß", "Wasser, Hirse Grieß"],
+  ])("%s -> %s", (name, text) => {
+    expect(declare(name)).toBe(text);
+  });
+
+  // Leitsätze für Brot und Kleingebäck 1.1.5: a sourdough is made of cereal products; anything named
+  // before it is an extra, so the cereal stays open and is refused until named.
+  test.each([
+    "Sauerteig",
+    "Trockensauerteig",
+    "Kartoffelsauerteig",
+    "Apfelsauerteig",
+    "Hefesauerteig",
+    "Honigsauerteig",
+    "Fruchtsauerteig",
+    "Reissauerteig",
+    "Buchweizensauerteig",
+  ])("%s is refused until the cereal is named", (name) => {
+    expect(detect(name).allergens).toEqual(["gluten"]);
+    expect(() => declare(name)).toThrow(name);
+  });
+
+  test("ambiguous words split in linear time", () => {
+    const started = performance.now();
+    detect("magermilcheiweiss".repeat(2000));
+    detect(`Weizenmehl${" ".repeat(200_000)}Kokosgrieß`);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
+  test("Mehl Type 550 is refused as Mehl, its type number dropped (SPEC 4.5)", () => {
+    expect(detect("Mehl Type 550").allergens).toEqual(["gluten"]);
+    expect(() => declare("Mehl Type 550")).toThrow('"Mehl"');
   });
 
   test("Grieß alone is wheat semolina", () => {
@@ -425,7 +470,6 @@ describe("forms of a cereal", () => {
     ["Reisgrieß", none],
     ["Hirsegrieß", none],
     ["Buchweizengrieß", none],
-    ["Reissauerteig", none],
     ["Hefeflocken", none],
     ["Mandelmehl", ["nuts"]],
     ["Haselnussgrieß", ["nuts"]],

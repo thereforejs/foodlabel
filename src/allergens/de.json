@@ -44,7 +44,8 @@
         "Gluten": null,
         "Getreide": null,
         "Kleber": null,
-        "Graupen": null
+        "Graupen": null,
+        "Sauerteig": null
       },
       "forms": {
         "Mehl": null,
@@ -57,7 +58,6 @@
         "Flocken": null,
         "Keim": null,
         "Keime": null,
-        "Sauerteig": null,
         "Vollkorn": null,
         "Korn": null,
         "Körner": null

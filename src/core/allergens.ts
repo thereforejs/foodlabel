@@ -31,13 +31,25 @@ interface Entry {
   allergens: AllergenId[];
   adds?: string | null;
   kind?: string;
-  /** "Mehl", "Grieß": names the cereal only where no food is named before it. */
+  /** "Mehl", "Grieß": names the cereal only when the name names no food anywhere. */
   form?: true;
   /** "Vollkorn", "Speise", "Type": names no food. */
   qualifier?: true;
 }
 
 type Found = { start: number; end: number; entry: Entry };
+
+/** What a word's splits with the fewest pieces name. */
+interface Split {
+  /** Pieces of every such split, forms left out. */
+  pieces: Found[];
+  /** Forms of the splits that name no food. */
+  bare: Found[];
+  /** Some such split names no food (only forms and qualifiers). */
+  foodless: boolean;
+}
+
+const isFood = (entry: Entry) => !entry.form && !entry.qualifier;
 
 export function createAllergenDetector(vocabulary: AllergenVocabulary) {
   const entries = new Map<string, Entry>();
@@ -59,61 +71,82 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
     }
   }
 
-  // Fewest pieces wins; every split with that count is kept, so an ambiguous split declares rather
-  // than hides.
-  function split(word: string): Found[][] | undefined {
-    const best: ({ count: number; splits: Found[][] } | undefined)[] = [];
-    best[word.length] = { count: 0, splits: [[]] };
+  const longest = Math.max(...[...entries.keys()].map((term) => term.length));
+
+  // Fewest pieces wins; all splits with that count are kept, so an ambiguous split declares rather
+  // than hides. The splits are kept as a graph of steps, so the work stays linear in the word.
+  function split(word: string): Split | undefined {
+    const count: (number | undefined)[] = [];
+    const steps: Found[][] = [];
+    const foodless: boolean[] = [];
+    count[word.length] = 0;
+    foodless[word.length] = true;
     for (let start = word.length - 1; start >= 0; start--) {
-      for (let end = start + 1; end <= word.length; end++) {
+      for (let end = start + 1; end <= Math.min(word.length, start + longest); end++) {
         const entry = entries.get(word.slice(start, end));
-        const rest = best[end];
-        if (!entry || !rest) continue;
-        const count = rest.count + 1;
-        const splits = rest.splits.map((pieces) => [{ start, end, entry }, ...pieces]);
-        const current = best[start];
-        if (!current || count < current.count) best[start] = { count, splits };
-        else if (count === current.count) current.splits.push(...splits);
+        const rest = count[end];
+        if (!entry || rest === undefined) continue;
+        const current = count[start];
+        if (current !== undefined && rest + 1 > current) continue;
+        if (current === undefined || rest + 1 < current) {
+          count[start] = rest + 1;
+          steps[start] = [];
+          foodless[start] = false;
+        }
+        steps[start]?.push({ start, end, entry });
+        if (!isFood(entry) && foodless[end]) foodless[start] = true;
       }
     }
-    return best[0]?.splits;
-  }
+    if (count[0] === undefined) return undefined;
 
-  // "Kokosgrieß" is coconut, "Vollkornmehl" is cereal: a form adds its cereal only when the split
-  // names no food (Leitsätze für Brot und Kleingebäck 1.1.9).
-  function named(pieces: Found[]): Found[] {
-    const food = pieces.some(({ entry }) => !entry.form && !entry.qualifier);
-    return food ? pieces.filter(({ entry }) => !entry.form) : pieces;
+    // Forward over the steps: which positions a split reaches, and which it reaches naming no food.
+    const reached: boolean[] = [true];
+    const plain: boolean[] = [true];
+    const pieces: Found[] = [];
+    const bare: Found[] = [];
+    for (let start = 0; start < word.length; start++) {
+      if (!reached[start]) continue;
+      for (const found of steps[start] ?? []) {
+        reached[found.end] = true;
+        if (plain[start] && !isFood(found.entry)) plain[found.end] = true;
+        if (isFood(found.entry)) pieces.push(found);
+        else if (found.entry.form && plain[start] && foodless[found.end]) bare.push(found);
+      }
+    }
+    return { pieces, bare, foodless: foodless[0] ?? false };
   }
 
   return function detect(name: string): AllergenMatch {
     const { text, origin } = normalizeWithOrigin(name.normalize("NFC"));
-    const pieces: AllergenPiece[] = [];
-    const seen = new Set<string>();
+    const parts: { at: number; best: Split }[] = [];
     const unknown: string[] = [];
     for (const match of text.matchAll(/[^\s-]+/g)) {
       const word = match[0];
       if (/^\d+$/.test(word)) continue;
-      const splits = split(word);
-      if (!splits) {
-        unknown.push(word);
-        continue;
-      }
-      for (const { start, end, entry } of splits.flatMap(named)) {
-        for (const allergen of entry.allergens) {
-          const at = {
-            allergen,
-            start: origin[match.index + start],
-            end: origin[match.index + end],
-          };
-          const key = `${allergen} ${at.start} ${at.end}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          if (entry.adds !== undefined) pieces.push({ ...at, adds: entry.adds });
-          else pieces.push({ ...at, kind: entry.kind });
-        }
-      }
+      const best = split(word);
+      if (best) parts.push({ at: match.index, best });
+      else unknown.push(word);
     }
+    // "Kokos-Grieß" is coconut, "Dinkel Vollkornmehl" spelt, "Vollkornmehl" a cereal not named: a
+    // form names its cereal only when no part of the name names a food (Leitsätze für Brot und
+    // Kleingebäck 1.1.9).
+    const food = parts.some(({ best }) => !best.foodless);
+    const pieces: AllergenPiece[] = parts
+      .flatMap(({ at, best }) =>
+        [...best.pieces, ...(food ? [] : best.bare)].map((found) => ({
+          at,
+          found,
+        })),
+      )
+      .flatMap(({ at, found: { start, end, entry } }) =>
+        entry.allergens.map((allergen) => {
+          const piece = { allergen, start: origin[at + start], end: origin[at + end] };
+          return entry.adds !== undefined
+            ? { ...piece, adds: entry.adds }
+            : { ...piece, kind: entry.kind };
+        }),
+      )
+      .sort((a, b) => a.start - b.start || a.end - b.end);
     const ids = new Set(pieces.map((piece) => piece.allergen));
     return { allergens: ALLERGEN_IDS.filter((id) => ids.has(id)), unknown, pieces };
   };

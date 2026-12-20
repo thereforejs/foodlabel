@@ -92,10 +92,10 @@ describe("detect", () => {
 
 describe("pieces", () => {
   test("positions point into the original name, also after ß became ss", () => {
-    const name = "Grieß-Weizenmehl";
+    const name = "Süßmolke-Weizenmehl";
     const { pieces } = detector(name);
     expect(pieces.map((piece) => [name.slice(piece.start, piece.end), piece.adds])).toEqual([
-      ["Grieß", "Weizen"],
+      ["molke", "Milch"],
       ["Weizen", undefined],
     ]);
   });

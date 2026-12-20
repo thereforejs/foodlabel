@@ -305,12 +305,14 @@ order by weight; `smallIngredientsAnyOrder` only allows a stable alternative (e.
   millet, sorghum, teff, amaranth and quinoa are not allergens. Peanut is its own group, not a tree nut. "Ei"
   means eggs of all poultry, "Milch" milk of all farmed animals.
 - **Form and qualifier words.** "Mehl", "Grieß", "Dunst", "Schrot", "Backschrot", "Kleie", "Flocken",
-  "Keim(e)", "Vollkorn", "Korn", "Körner" and "Sauerteig" are forms of a cereal (Leitsätze für Brot und
-  Kleingebäck 1.1.5, 1.1.9, 1.1.10); "Vollkorn", "Speise", "Type", "Pulver", "Trocken" and the like are
-  qualifiers that name no food. A word made only of forms and qualifiers names a cereal: gluten,
-  refused with `allergen.sourceMissing` until the cereal is named ("Vollkornmehl", "Mehl Type 550"),
-  except "Grieß", which is declared as wheat. After a food the form adds nothing: "Kokosgrieß" is
-  coconut, "Dinkelgrieß" is wheat, "Haselnussgrieß" is nuts.
+  "Keim(e)", "Vollkorn", "Korn" and "Körner" are forms of a cereal (Leitsätze für Brot und Kleingebäck
+  1.1.9, 1.1.10); "Speise", "Type", "Pulver", "Trocken" and the like are qualifiers that name no food.
+  The whole name is judged, all its parts separated by spaces or hyphens: when no part names a food,
+  the forms name a cereal: gluten, refused with `allergen.sourceMissing` until the cereal is named
+  ("Vollkornmehl"), except "Grieß", which is declared as wheat. When a part names a food, the forms
+  add nothing and that food decides: "Kokos-Grieß" is coconut, "Dinkel Vollkornmehl" is spelt
+  (WEIZEN), "Haselnussgrieß" is nuts. "Sauerteig" is no form: a sourdough is always made of cereal
+  products (1.1.5), so a sourdough without its cereal named is refused, even "Kartoffelsauerteig".
 - **No exception for**: refined peanut oil, soy lecithin, malt extract (barley), wheat starch, sesame
   oil.
 - **Allergens beat every exception.** Class names, processing aids, carry-over, carriers and the 2 %
