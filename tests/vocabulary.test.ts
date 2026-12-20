@@ -98,8 +98,6 @@ const bakery: [string, AllergenId[]][] = [
   ["Chiasamen", none],
   ["Hanfsamen", none],
   ["Pinienkerne", none],
-  ["Ölsaaten", none],
-  ["Ölsamen", none],
   ["Sesam", ["sesame"]],
   ["Sesamsaat", ["sesame"]],
   ["Sesamsamen", ["sesame"]],
@@ -333,6 +331,43 @@ describe("words that leave the cereal open are refused until it is named", () =>
     ["Rapsöl", "Wasser, Rapsöl"],
   ])("%s -> %s", (name, text) => {
     expect(declare(name)).toBe(text);
+  });
+});
+
+// A class name can hide an allergen: legumes (soy, peanut, lupin), oil seeds (sesame, mustard),
+// protein (milk, egg). In doubt, declare (SPEC 4.9): refused until the specific food is named.
+describe("class names are refused", () => {
+  test.each(["Leguminosen", "Ölsaaten", "Ölsamen", "Protein", "Milchprotein", "Leguminoseneiweiß"])(
+    "%s",
+    (name) => {
+      expect(detect(name).unknown).not.toEqual([]);
+    },
+  );
+});
+
+// "Eiweiß" and "Protein" right after a base in the same word are that base's protein, not egg.
+describe("plant proteins", () => {
+  test.each<[string, AllergenId[]]>([
+    ["Eiweiß", ["eggs"]],
+    ["Linseneiweiß", none],
+    ["Hanfeiweiß", none],
+    ["Rapseiweiß", none],
+    ["Erbseneiweiß", none],
+    ["Erbsenprotein", none],
+    ["Kartoffeleiweiß", none],
+    ["Reisprotein", none],
+    ["Sonnenblumeneiweiß", none],
+    ["Kichererbsenprotein", none],
+    ["Hafereiweiß", ["gluten"]],
+    ["Weizenprotein", ["gluten"]],
+    ["Sojaprotein", ["soybeans"]],
+    ["Lupinenprotein", ["lupin"]],
+    ["Mandelprotein", ["nuts"]],
+    ["Molkenprotein", ["milk"]],
+    // no base before it: stays egg, in doubt
+    ["Zuckereiweiß", ["eggs"]],
+  ])("%s", (name, allergens) => {
+    expect(detect(name)).toEqual({ allergens, unknown: [] });
   });
 });
 
@@ -639,6 +674,7 @@ describe("the vocabulary itself", () => {
     const words = [
       ...vocabulary.neutral,
       ...(vocabulary.qualifiers ?? []),
+      ...(vocabulary.refused ?? []),
       ...ALLERGEN_IDS.flatMap((id) => [
         ...vocabulary.allergens[id].terms,
         ...Object.keys(vocabulary.allergens[id].indirect ?? {}),

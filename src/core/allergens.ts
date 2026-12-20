@@ -37,6 +37,10 @@ interface Entry {
   grainForm?: true;
   /** What a form can be made of: "Kokos" (Kokosgrieß), "Mais"; a grain also for grain forms. */
   base?: "base" | "grain";
+  /** "Eiweiß", "Protein": right after a base in the same word, that base's protein. */
+  protein?: true;
+  /** A class name that can hide an allergen ("Ölsaaten"): known only to be refused. */
+  refused?: true;
 }
 
 type Found = { start: number; end: number; entry: Entry };
@@ -61,6 +65,7 @@ interface Split {
 export function createAllergenDetector(vocabulary: AllergenVocabulary) {
   const entries = new Map<string, Entry>();
   const grainForms = new Set((vocabulary.grainForms ?? []).map(normalizeTerm));
+  const proteins = new Set((vocabulary.proteins ?? []).map(normalizeTerm));
   const add = (term: string, entry: Entry) => {
     const key = normalizeTerm(term);
     const base = vocabulary.bases?.[term];
@@ -68,10 +73,12 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
       ...entry,
       ...(base && { base: base.grain ? "grain" : "base" }),
       ...(entry.form && grainForms.has(key) && { grainForm: true }),
+      ...(proteins.has(key) && { protein: true }),
     });
   };
   for (const term of vocabulary.neutral) add(term, { allergens: [] });
   for (const term of vocabulary.qualifiers ?? []) add(term, { allergens: [] });
+  for (const term of vocabulary.refused ?? []) add(term, { allergens: [], refused: true });
   for (const id of ALLERGEN_IDS) {
     const words = vocabulary.allergens[id];
     for (const term of words.terms) {
@@ -119,6 +126,8 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
     // Forward over the steps: which positions a split reaches, and reaches without a base.
     const reached: boolean[] = [true];
     const plain: [boolean[], boolean[]] = [[true], [true]];
+    // Every split reaching a position got there by a base: "Linsen" before "eiweiß".
+    const afterBase: (boolean | undefined)[] = [false];
     const pieces: Found[] = [];
     const bare: Found[] = [];
     for (let start = 0; start < word.length; start++) {
@@ -126,10 +135,13 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
       for (const found of steps[start] ?? []) {
         const { entry, end } = found;
         reached[end] = true;
+        afterBase[end] = (afterBase[end] ?? true) && entry.base !== undefined;
         for (const level of LEVELS) {
           if (plain[level][start] && !cancels(entry, level)) plain[level][end] = true;
         }
         const level = levelOf(entry);
+        if (entry.protein && afterBase[start]) continue;
+        if (entry.refused) return undefined;
         if (!entry.form) pieces.push(found);
         else if (plain[level][start] && open[level][end]) bare.push(found);
       }

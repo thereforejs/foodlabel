@@ -25,8 +25,7 @@
         "Hafer",
         "Weizeneiweiß",
         "Weizenkleber",
-        "Hafermilch",
-        "Hafereiweiß"
+        "Hafermilch"
       ],
       "indirect": {
         "Dinkel": "Weizen",
@@ -68,8 +67,7 @@
         "Weizeneiweiß": "Weizen",
         "Weizenkleber": "Weizen",
         "Gersten": "Gerste",
-        "Hafermilch": "Hafer",
-        "Hafereiweiß": "Hafer"
+        "Hafermilch": "Hafer"
       }
     },
     "crustaceans": {
@@ -175,7 +173,9 @@
         "Emmentaler",
         "Gouda",
         "Edamer",
-        "Feta"
+        "Feta",
+        "Molkenproteine",
+        "Molkenprotein"
       ],
       "indirect": {
         "Molke": "Milch",
@@ -352,8 +352,6 @@
     "Buchweizen",
     "Quinoa",
     "Sorghum",
-    "Leguminosen",
-    "Ölsaaten",
     "Braunhirse",
     "Wildreis",
     "Tapioka",
@@ -364,7 +362,6 @@
     "Stachelbeeren",
     "Schalen",
     "Stärken",
-    "Ölsamen",
     "Sonnenblume",
     "Sonnenblumen",
     "Kürbis",
@@ -519,13 +516,9 @@
     "Steinsalz",
     "Siedesalz",
     "Tafelsalz",
-    "Protein",
     "Kaffee",
     "Weinbrand",
     "Rum",
-    "Erbseneiweiß",
-    "Kartoffeleiweiß",
-    "Reiseiweiß",
     "Kokosraspel",
     "Kokosraspeln"
   ],
@@ -556,6 +549,8 @@
     "Saaten",
     "Samen"
   ],
+  "refused": ["Leguminosen", "Ölsaaten", "Ölsamen", "Protein"],
+  "proteins": ["Eiweiß", "Protein"],
   "bases": {
     "Weizen": {
       "grain": true,
@@ -808,6 +803,9 @@
       "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
     },
     "Hanf": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Raps": {
       "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
     }
   },
@@ -1247,20 +1245,16 @@
     "Pecannüsse": ["annex-ii"],
     "Kaschunuss": ["variant"],
     "Pecannuss": ["variant"],
-    "Erbseneiweiß": ["curated-trap"],
-    "Kartoffeleiweiß": ["curated-trap"],
-    "Reiseiweiß": ["curated-trap"],
     "Kokosraspel": ["ls-fein"],
     "Kokosraspeln": ["variant"],
-    "Hafereiweiß": ["curated-trap"],
     "Schalenfrucht": ["variant"],
-    "Schalenobst": ["curated-trap"]
+    "Schalenobst": ["curated-trap"],
+    "Molkenproteine": ["curated-trap"],
+    "Molkenprotein": ["curated-trap"]
   },
   "notes": {
-    "Erbseneiweiß": "Eiweiß here means protein, as in BLS \"Eiweißbrot/Proteinbrot\"; pea protein, no egg",
-    "Kartoffeleiweiß": "Eiweiß here means protein; potato protein, no egg",
-    "Reiseiweiß": "Eiweiß here means protein; rice protein, no egg",
-    "Hafereiweiß": "Eiweiß here means protein; oat protein is gluten, no egg",
-    "Schalenobst": "older word for Schalenfrüchte (Annex II No 8); declared like it, the kind stays open"
+    "Schalenobst": "older word for Schalenfrüchte (Annex II No 8); declared like it, the kind stays open",
+    "Molkenproteine": "milk protein: Annex VII Part B No 14 names Molkenproteine (split by the PDF layout, so not machine-checked)",
+    "Molkenprotein": "singular of Molkenproteine (Annex VII Part B No 14), milk protein"
   }
 }

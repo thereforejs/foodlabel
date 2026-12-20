@@ -23,6 +23,10 @@ export interface AllergenVocabulary {
   bases?: Record<string, { grain?: boolean; source: string }>;
   /** Forms only a cereal or pseudo-cereal is made into: "Vollkorn". */
   grainForms?: string[];
+  /** "Eiweiß", "Protein": right after a base in the same word they name that base's protein. */
+  proteins?: string[];
+  /** Class names that can hide an allergen ("Ölsaaten", "Protein"): known only to be refused. */
+  refused?: string[];
   /** Citation of each source, by key. */
   sources?: Record<string, string>;
   /** The keys of `sources` each word comes from. */
