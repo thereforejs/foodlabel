@@ -31,43 +31,57 @@ interface Entry {
   allergens: AllergenId[];
   adds?: string | null;
   kind?: string;
-  /** "Mehl", "Grieß": names the cereal only when the name names no food anywhere. */
+  /** "Mehl", "Grieß": names a cereal unless the name names what it is made of. */
   form?: true;
-  /** "Vollkorn", "Speise", "Type": names no food. */
-  qualifier?: true;
+  /** A form only a cereal or pseudo-cereal is made into: "Vollkorn", "Korn". */
+  grainForm?: true;
+  /** What a form can be made of: "Kokos" (Kokosgrieß), "Mais"; a grain also for grain forms. */
+  base?: "base" | "grain";
 }
 
 type Found = { start: number; end: number; entry: Entry };
+
+// Level 0: what cancels a form; level 1: what cancels a grain form.
+const LEVELS = [0, 1] as const;
+type Level = (typeof LEVELS)[number];
+const levelOf = (entry: Entry): Level => (entry.grainForm ? 1 : 0);
+const cancels = (entry: Entry, level: Level) =>
+  entry.base === "grain" || (level === 0 && entry.base === "base");
 
 /** What a word's splits with the fewest pieces name. */
 interface Split {
   /** Pieces of every such split, forms left out. */
   pieces: Found[];
-  /** Forms of the splits that name no food. */
+  /** Forms of the splits that do not name what they are made of. */
   bare: Found[];
-  /** Some such split names no food (only forms and qualifiers). */
-  foodless: boolean;
+  /** Per level: every such split names what a form is made of. */
+  based: [boolean, boolean];
 }
-
-const isFood = (entry: Entry) => !entry.form && !entry.qualifier;
 
 export function createAllergenDetector(vocabulary: AllergenVocabulary) {
   const entries = new Map<string, Entry>();
-  for (const term of vocabulary.neutral) entries.set(normalizeTerm(term), { allergens: [] });
-  for (const term of vocabulary.qualifiers ?? []) {
-    entries.set(normalizeTerm(term), { allergens: [], qualifier: true });
-  }
+  const grainForms = new Set((vocabulary.grainForms ?? []).map(normalizeTerm));
+  const add = (term: string, entry: Entry) => {
+    const key = normalizeTerm(term);
+    const base = vocabulary.bases?.[term];
+    entries.set(key, {
+      ...entry,
+      ...(base && { base: base.grain ? "grain" : "base" }),
+      ...(entry.form && grainForms.has(key) && { grainForm: true }),
+    });
+  };
+  for (const term of vocabulary.neutral) add(term, { allergens: [] });
+  for (const term of vocabulary.qualifiers ?? []) add(term, { allergens: [] });
   for (const id of ALLERGEN_IDS) {
     const words = vocabulary.allergens[id];
     for (const term of words.terms) {
-      const kind = normalizeTerm(words.kinds?.[term] ?? term);
-      entries.set(normalizeTerm(term), { allergens: [id], kind });
+      add(term, { allergens: [id], kind: normalizeTerm(words.kinds?.[term] ?? term) });
     }
     for (const [term, adds] of Object.entries(words.indirect ?? {})) {
-      entries.set(normalizeTerm(term), { allergens: [id], adds });
+      add(term, { allergens: [id], adds });
     }
     for (const [term, adds] of Object.entries(words.forms ?? {})) {
-      entries.set(normalizeTerm(term), { allergens: [id], adds, form: true });
+      add(term, { allergens: [id], adds, form: true });
     }
   }
 
@@ -78,9 +92,10 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
   function split(word: string): Split | undefined {
     const count: (number | undefined)[] = [];
     const steps: Found[][] = [];
-    const foodless: boolean[] = [];
+    // Per level: some split from here on names nothing that cancels it.
+    const open: [boolean[], boolean[]] = [[], []];
     count[word.length] = 0;
-    foodless[word.length] = true;
+    for (const level of LEVELS) open[level][word.length] = true;
     for (let start = word.length - 1; start >= 0; start--) {
       for (let end = start + 1; end <= Math.min(word.length, start + longest); end++) {
         const entry = entries.get(word.slice(start, end));
@@ -91,29 +106,35 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
         if (current === undefined || rest + 1 < current) {
           count[start] = rest + 1;
           steps[start] = [];
-          foodless[start] = false;
+          for (const level of LEVELS) open[level][start] = false;
         }
         steps[start]?.push({ start, end, entry });
-        if (!isFood(entry) && foodless[end]) foodless[start] = true;
+        for (const level of LEVELS) {
+          if (!cancels(entry, level) && open[level][end]) open[level][start] = true;
+        }
       }
     }
     if (count[0] === undefined) return undefined;
 
-    // Forward over the steps: which positions a split reaches, and which it reaches naming no food.
+    // Forward over the steps: which positions a split reaches, and reaches without a base.
     const reached: boolean[] = [true];
-    const plain: boolean[] = [true];
+    const plain: [boolean[], boolean[]] = [[true], [true]];
     const pieces: Found[] = [];
     const bare: Found[] = [];
     for (let start = 0; start < word.length; start++) {
       if (!reached[start]) continue;
       for (const found of steps[start] ?? []) {
-        reached[found.end] = true;
-        if (plain[start] && !isFood(found.entry)) plain[found.end] = true;
-        if (isFood(found.entry)) pieces.push(found);
-        else if (found.entry.form && plain[start] && foodless[found.end]) bare.push(found);
+        const { entry, end } = found;
+        reached[end] = true;
+        for (const level of LEVELS) {
+          if (plain[level][start] && !cancels(entry, level)) plain[level][end] = true;
+        }
+        const level = levelOf(entry);
+        if (!entry.form) pieces.push(found);
+        else if (plain[level][start] && open[level][end]) bare.push(found);
       }
     }
-    return { pieces, bare, foodless: foodless[0] ?? false };
+    return { pieces, bare, based: [!open[0][0], !open[1][0]] };
   }
 
   return function detect(name: string): AllergenMatch {
@@ -127,13 +148,14 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
       if (best) parts.push({ at: match.index, best });
       else unknown.push(word);
     }
-    // "Kokos-Grieß" is coconut, "Dinkel Vollkornmehl" spelt, "Vollkornmehl" a cereal not named: a
-    // form names its cereal only when no part of the name names a food (Leitsätze für Brot und
-    // Kleingebäck 1.1.9).
-    const food = parts.some(({ best }) => !best.foodless);
+    // A form names a cereal unless some part of the name names what it is made of: "Kokos-Grieß"
+    // is coconut and "Dinkel Vollkornmehl" spelt, but "Vanillegrieß" and "Hefe Vollkornmehl" are
+    // still cereal (Leitsätze für Brot und Kleingebäck 1.1.9, 1.1.10; Feine Backwaren 1.1.8).
+    const based = LEVELS.map((level) => parts.some(({ best }) => best.based[level]));
+    const named = (found: Found) => !based[levelOf(found.entry)];
     const pieces: AllergenPiece[] = parts
       .flatMap(({ at, best }) =>
-        [...best.pieces, ...(food ? [] : best.bare)].map((found) => ({
+        [...best.pieces, ...best.bare.filter(named)].map((found) => ({
           at,
           found,
         })),

@@ -556,6 +556,262 @@
     "Saaten",
     "Samen"
   ],
+  "bases": {
+    "Weizen": {
+      "grain": true,
+      "source": "BLS C214200 Weizen Mehl, Type 550"
+    },
+    "Hartweizen": {
+      "grain": true,
+      "source": "BLS C219000 Hartweizen Vollkornmehl"
+    },
+    "Weichweizen": {
+      "grain": true,
+      "source": "BLS C218000 Weichweizen Grieß"
+    },
+    "Roggen": {
+      "grain": true,
+      "source": "BLS C223100 Roggen Mehl, Type 815"
+    },
+    "Gerste": {
+      "grain": true,
+      "source": "BLS C243000 Gerste Mehl"
+    },
+    "Gersten": {
+      "grain": true,
+      "source": "BLS C243000 Gerste Mehl"
+    },
+    "Hafer": {
+      "grain": true,
+      "source": "BLS C233000 Hafer Mehl"
+    },
+    "Dinkel": {
+      "grain": true,
+      "source": "BLS C234000 Dinkel Mehl, Type 630"
+    },
+    "Grünkern": {
+      "grain": true,
+      "source": "BLS C412000 Grünkern Vollkornschrot"
+    },
+    "Emmer": {
+      "grain": true,
+      "source": "BLS C240000 Emmer Vollkornmehl"
+    },
+    "Einkorn": {
+      "grain": true,
+      "source": "BLS C241000 Einkorn Vollkornmehl"
+    },
+    "Khorasan": {
+      "grain": true,
+      "source": "Leitsätze Brot 1.1.8 (Getreide, Pseudogetreide), 2.1.5.2"
+    },
+    "Kamut": {
+      "grain": true,
+      "source": "Leitsätze Brot 1.1.8 (Getreide, Pseudogetreide), 2.1.5.2"
+    },
+    "Triticale": {
+      "grain": true,
+      "source": "Leitsätze Brot 1.1.8 (Getreide, Pseudogetreide), 2.1.5.2"
+    },
+    "Mais": {
+      "grain": true,
+      "source": "BLS C346000 Mais Grieß"
+    },
+    "Reis": {
+      "grain": true,
+      "source": "BLS C356000 Reis Grieß"
+    },
+    "Hirse": {
+      "grain": true,
+      "source": "BLS C333100 Hirse Flocken"
+    },
+    "Braunhirse": {
+      "grain": true,
+      "source": "BLS C433100 Braunhirse Mehl"
+    },
+    "Sorghum": {
+      "grain": true,
+      "source": "Leitsätze Brot 1.1.8 (Getreide, Pseudogetreide), 2.1.5.2"
+    },
+    "Buchweizen": {
+      "grain": true,
+      "source": "BLS C326000 Buchweizen Grieß"
+    },
+    "Amaranth": {
+      "grain": true,
+      "source": "Leitsätze Brot 1.1.8 (Getreide, Pseudogetreide), 2.1.5.2"
+    },
+    "Quinoa": {
+      "grain": true,
+      "source": "Leitsätze Brot 1.1.8 (Getreide, Pseudogetreide), 2.1.5.2"
+    },
+    "Kartoffel": {
+      "source": "BLS K230000 Kartoffelstärke (Kartoffelmehl)"
+    },
+    "Kartoffeln": {
+      "source": "BLS K230000 Kartoffelstärke (Kartoffelmehl)"
+    },
+    "Tapioka": {
+      "source": "BLS K512000 Tapioka/Tapiokastärke; Leitsätze Feine Backwaren 1.1.8: other milled products from seeds and roots"
+    },
+    "Kastanie": {
+      "source": "BLS H230400 Kastanienmehl"
+    },
+    "Kastanien": {
+      "source": "BLS H230400 Kastanienmehl"
+    },
+    "Edelkastanie": {
+      "source": "BLS H230400 Kastanienmehl"
+    },
+    "Esskastanie": {
+      "source": "Leitsätze Feine Backwaren 1.1.8: other milled products from seeds and roots (Esskastanienmehl)"
+    },
+    "Esskastanien": {
+      "source": "Leitsätze Feine Backwaren 1.1.8: other milled products from seeds and roots (Esskastanienmehl)"
+    },
+    "Linse": {
+      "source": "BLS H730400 Linsenmehl"
+    },
+    "Linsen": {
+      "source": "BLS H730400 Linsenmehl"
+    },
+    "Erbse": {
+      "source": "BLS H710400 Erbsenmehl"
+    },
+    "Erbsen": {
+      "source": "BLS H710400 Erbsenmehl"
+    },
+    "Kichererbse": {
+      "source": "BLS H720400 Kichererbsenmehl"
+    },
+    "Kichererbsen": {
+      "source": "BLS H720400 Kichererbsenmehl"
+    },
+    "Soja": {
+      "source": "BLS H764400 Sojamehl vollfett"
+    },
+    "Sojabohne": {
+      "source": "BLS H764400 Sojamehl vollfett"
+    },
+    "Sojabohnen": {
+      "source": "BLS H764400 Sojamehl vollfett"
+    },
+    "Lupine": {
+      "source": "BLS H731400 Lupinenmehl"
+    },
+    "Lupinen": {
+      "source": "BLS H731400 Lupinenmehl"
+    },
+    "Haselnuss": {
+      "source": "BLS H130400 Haselnuss gemahlen"
+    },
+    "Haselnüsse": {
+      "source": "BLS H130400 Haselnuss gemahlen"
+    },
+    "Walnuss": {
+      "source": "BLS H120400 Walnuss gemahlen"
+    },
+    "Walnüsse": {
+      "source": "BLS H120400 Walnuss gemahlen"
+    },
+    "Mohn": {
+      "source": "BLS H450400 Mohn gemahlen"
+    },
+    "Lein": {
+      "source": "BLS H410400 Leinsamen geschrotet"
+    },
+    "Senf": {
+      "source": "BLS R_000019 Senfsaat gemahlen"
+    },
+    "Kokos": {
+      "source": "BLS H150400 Kokos Fruchtfleisch, geraspelt, getrocknet"
+    },
+    "Kokosnuss": {
+      "source": "BLS H150400 Kokos Fruchtfleisch, geraspelt, getrocknet"
+    },
+    "Kokosraspel": {
+      "source": "BLS H150400 Kokos Fruchtfleisch, geraspelt, getrocknet"
+    },
+    "Mandel": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Mandeln": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Cashew": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Cashewnuss": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Cashewnüsse": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Kaschunuss": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Kaschunüsse": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Pekannuss": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Pekannüsse": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Pecannuss": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Pecannüsse": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Paranuss": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Paranüsse": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Pistazie": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Pistazien": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Macadamia": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Macadamianuss": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Macadamianüsse": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Erdnuss": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Erdnüsse": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Sesam": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Sonnenblume": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Sonnenblumen": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Kürbis": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Chia": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    },
+    "Hanf": {
+      "source": "Leitsätze Brot 2.2.1.1: Ölsaaten, Nüsse, Leguminosen used whole or milled"
+    }
+  },
+  "grainForms": ["Vollkorn", "Korn", "Körner"],
   "wordSources": {
     "Mehl": ["foodlabel-0.1"],
     "Mehle": ["foodlabel-0.1"],

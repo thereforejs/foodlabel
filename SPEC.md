@@ -307,12 +307,16 @@ order by weight; `smallIngredientsAnyOrder` only allows a stable alternative (e.
 - **Form and qualifier words.** "Mehl", "Grieß", "Dunst", "Schrot", "Backschrot", "Kleie", "Flocken",
   "Keim(e)", "Vollkorn", "Korn" and "Körner" are forms of a cereal (Leitsätze für Brot und Kleingebäck
   1.1.9, 1.1.10); "Speise", "Type", "Pulver", "Trocken" and the like are qualifiers that name no food.
-  The whole name is judged, all its parts separated by spaces or hyphens: when no part names a food,
-  the forms name a cereal: gluten, refused with `allergen.sourceMissing` until the cereal is named
-  ("Vollkornmehl"), except "Grieß", which is declared as wheat. When a part names a food, the forms
-  add nothing and that food decides: "Kokos-Grieß" is coconut, "Dinkel Vollkornmehl" is spelt
-  (WEIZEN), "Haselnussgrieß" is nuts. "Sauerteig" is no form: a sourdough is always made of cereal
-  products (1.1.5), so a sourdough without its cereal named is refused, even "Kartoffelsauerteig".
+  A form names a cereal (gluten, refused with `allergen.sourceMissing` until the cereal is named;
+  "Grieß" alone is declared as wheat) unless some part of the name, separated by spaces or hyphens,
+  names a **base**: what the form can be made of. Bases are cereals and pseudo-cereals (also for
+  "Vollkorn", "Korn", "Körner", which only a grain is made into), and nuts, coconut, oil seeds,
+  legumes, soy, lupin, potato, tapioca and chestnut (Leitsätze für Feine Backwaren 1.1.8, Leitsätze
+  Brot 2.2.1.1); each base names its evidence, mostly a BLS 4.0 flour, grits or meal. So "Kokos-Grieß"
+  is coconut and "Dinkel Vollkornmehl" spelt (WEIZEN), while "Vanillegrieß", "Grieß Zucker" and "Hefe
+  Vollkornmehl" stay cereal: a flavour, sugar, salt, water, yeast, starch or milk is no base.
+  "Sauerteig" is no form: a sourdough is always made of cereal products (1.1.5), so a sourdough
+  without its cereal named is refused, even "Kartoffelsauerteig".
 - **No exception for**: refined peanut oil, soy lecithin, malt extract (barley), wheat starch, sesame
   oil.
 - **Allergens beat every exception.** Class names, processing aids, carry-over, carriers and the 2 %

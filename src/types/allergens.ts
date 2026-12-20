@@ -14,8 +14,15 @@ export interface AllergenVocabulary {
   allergens: Record<AllergenId, AllergenWords>;
   /** Pieces without an allergen, and whole words that must never match one. */
   neutral: string[];
-  /** Pieces that name no food ("Vollkorn", "Speise", "Type"); see `AllergenWords.forms`. */
+  /** Pieces that name no food ("Speise", "Type"); see `AllergenWords.forms`. */
   qualifiers?: string[];
+  /**
+   * What a form can be made of, with the evidence: "Kokos" makes "Kokosgrieß" coconut, while
+   * "Vanillegrieß" stays wheat. `grain` (cereals, pseudo-cereals) also makes grain forms.
+   */
+  bases?: Record<string, { grain?: boolean; source: string }>;
+  /** Forms only a cereal or pseudo-cereal is made into: "Vollkorn", "Korn". */
+  grainForms?: string[];
   /** Citation of each source, by key. */
   sources?: Record<string, string>;
   /** The keys of `sources` each word comes from. */

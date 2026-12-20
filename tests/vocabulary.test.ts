@@ -433,6 +433,48 @@ describe("forms of a cereal", () => {
     expect(() => declare("Mehl Type 550")).toThrow('"Mehl"');
   });
 
+  // Only what a form can be made of cancels it; a flavour, sugar, salt, water, yeast, starch or milk
+  // in the name does not.
+  test.each([
+    ["Vanillegrieß", "Wasser, VANILLEGRIESS (WEIZEN)"],
+    ["Zimtgrieß", "Wasser, ZIMTGRIESS (WEIZEN)"],
+    ["Vanille Grieß", "Wasser, VANILLE GRIESS (WEIZEN)"],
+    ["Kakao Grieß", "Wasser, KAKAO GRIESS (WEIZEN)"],
+    ["Kakaogrieß", "Wasser, KAKAOGRIESS (WEIZEN)"],
+    ["Zucker-Grieß", "Wasser, ZUCKER-GRIESS (WEIZEN)"],
+    ["Grieß Zucker", "Wasser, GRIESS ZUCKER (WEIZEN)"],
+    ["Grieß Salz", "Wasser, GRIESS SALZ (WEIZEN)"],
+    ["Süßmolke-Grieß", "Wasser, SÜSSMOLKE-GRIESS (WEIZEN, MILCH)"],
+  ])("%s keeps its wheat", (name, text) => {
+    expect(declare(name)).toBe(text);
+  });
+
+  test.each([
+    "Hefe Vollkornmehl",
+    "Leinsamen-Vollkornmehl",
+    "Mehl Salz",
+    "Wasser Mehl",
+    "Speisestärke Mehl",
+    "Hefeflocken",
+    "Kakaoflocken",
+  ])("%s still names a cereal and is refused", (name) => {
+    expect(detect(name).allergens).toContain("gluten");
+    expect(() => declare(name)).toThrow();
+  });
+
+  test.each([
+    ["Kokosgrieß", none],
+    ["Maisgrieß", none],
+    ["Hirse Grieß", none],
+    ["Mandelmehl", ["nuts"]],
+    ["Kichererbsenmehl", none],
+    ["Leinsamenmehl", none],
+    ["Buchweizenvollkornmehl", none],
+    ["Kokosflocken", none],
+  ])("%s is made of what it names", (name, allergens) => {
+    expect(detect(name)).toEqual({ allergens, unknown: [] });
+  });
+
   test("Grieß alone is wheat semolina", () => {
     expect(declare("Grieß")).toBe("Wasser, GRIESS (WEIZEN)");
   });
@@ -461,7 +503,6 @@ describe("forms of a cereal", () => {
     ["Kastaniengrieß", none],
     ["Erbsengrieß", none],
     ["Kichererbsengrieß", none],
-    ["Kakaogrieß", none],
     ["Maisdunst", none],
     ["Reisdunst", none],
     ["Hirsedunst", none],
@@ -470,7 +511,6 @@ describe("forms of a cereal", () => {
     ["Reisgrieß", none],
     ["Hirsegrieß", none],
     ["Buchweizengrieß", none],
-    ["Hefeflocken", none],
     ["Mandelmehl", ["nuts"]],
     ["Haselnussgrieß", ["nuts"]],
     ["Pistaziengrieß", ["nuts"]],
@@ -547,6 +587,18 @@ describe("the vocabulary itself", () => {
       .filter((word) => !traps.includes(word))
       .filter((word) => allergenWords.some((term) => term !== "ei" && word.includes(term)));
     expect(hiding).toEqual([]);
+  });
+
+  test("every base is a word of the vocabulary and names its evidence", () => {
+    const words = new Set([
+      ...vocabulary.neutral,
+      ...ALLERGEN_IDS.flatMap((id) => [
+        ...vocabulary.allergens[id].terms,
+        ...Object.keys(vocabulary.allergens[id].indirect ?? {}),
+      ]),
+    ]);
+    const bases = Object.entries(vocabulary.bases ?? {});
+    expect(bases.filter(([word, { source }]) => !words.has(word) || !source)).toEqual([]);
   });
 
   test("every curated trap gives its reason", () => {
