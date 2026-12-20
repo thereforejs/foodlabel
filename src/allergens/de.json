@@ -8,6 +8,7 @@
     "ls-fein": "Leitsätze für Feine Backwaren, Deutsches Lebensmittelbuch, 2025-01-09 (official work, § 5 UrhG)",
     "bls": "Bundeslebensmittelschlüssel BLS 4.0, food names, Max Rubner-Institut, CC BY 4.0, DOI 10.25826/Data20251217-134202-0",
     "variant": "Singular or plural of a word cited from another source (SPEC 7: spelling variants)",
+    "compound": "Compound of two words of this vocabulary, listed whole so that its split cannot name an allergen it does not contain",
     "foodlabel-0.1": "Curated by this library (SPEC 7) before every word carried its source"
   },
   "mayContain": "Kann Spuren enthalten",
@@ -24,7 +25,8 @@
         "Hafer",
         "Weizeneiweiß",
         "Weizenkleber",
-        "Hafermilch"
+        "Hafermilch",
+        "Hafereiweiß"
       ],
       "indirect": {
         "Dinkel": "Weizen",
@@ -53,7 +55,8 @@
         "Weizeneiweiß": "Weizen",
         "Weizenkleber": "Weizen",
         "Gersten": "Gerste",
-        "Hafermilch": "Hafer"
+        "Hafermilch": "Hafer",
+        "Hafereiweiß": "Hafer"
       }
     },
     "crustaceans": {
@@ -198,7 +201,9 @@
         "Kaschunüsse",
         "Pecannüsse",
         "Kaschunuss",
-        "Pecannuss"
+        "Pecannuss",
+        "Haselnussgrieß",
+        "Mandelgrieß"
       ],
       "indirect": {
         "Schalenfrüchte": null,
@@ -224,7 +229,9 @@
         "Kaschunuss": "Cashewnuss",
         "Kaschunüsse": "Cashewnuss",
         "Pecannuss": "Pekannuss",
-        "Pecannüsse": "Pekannuss"
+        "Pecannüsse": "Pekannuss",
+        "Haselnussgrieß": "Haselnuss",
+        "Mandelgrieß": "Mandel"
       }
     },
     "celery": {
@@ -556,7 +563,12 @@
     "Kaffee",
     "Mokka",
     "Weinbrand",
-    "Rum"
+    "Rum",
+    "Erbseneiweiß",
+    "Kartoffeleiweiß",
+    "Reiseiweiß",
+    "Kokosraspel",
+    "Kokosraspeln"
   ],
   "wordSources": {
     "Mehl": ["foodlabel-0.1"],
@@ -1008,6 +1020,14 @@
     "Kaschunüsse": ["annex-ii"],
     "Pecannüsse": ["annex-ii"],
     "Kaschunuss": ["variant"],
-    "Pecannuss": ["variant"]
+    "Pecannuss": ["variant"],
+    "Erbseneiweiß": ["compound"],
+    "Kartoffeleiweiß": ["compound"],
+    "Reiseiweiß": ["compound"],
+    "Kokosraspel": ["ls-fein"],
+    "Kokosraspeln": ["variant"],
+    "Haselnussgrieß": ["compound"],
+    "Mandelgrieß": ["compound"],
+    "Hafereiweiß": ["compound"]
   }
 }

@@ -559,8 +559,7 @@ practice, already folded into this document).
 
 ## 12. Open questions
 
-1. BLS 4.0: the old imprint on blsdb.de says "private use only", the download page says CC BY 4.0; a
-   written confirmation from the MRI (bls.karlsruhe@mri.bund.de) settles it before the data ships.
+1. ~~BLS 4.0 license~~: decided 2026-11-17, usable under CC BY 4.0 with attribution (MRI as publisher).
 2. Annex II: changed after 2018? Verify the current consolidated version.
 3. Energy: must organic acids (sourdough) and fibre enter the energy when not declared?
 4. Rounding at the boundary (9.96 g fat: "10 g" or "10,0 g"); meaning of the footnote "not applicable to

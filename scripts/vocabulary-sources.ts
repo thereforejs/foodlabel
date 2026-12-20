@@ -47,6 +47,16 @@ const vocabulary = JSON.parse(
 );
 const cited: Record<string, string[]> = vocabulary.wordSources;
 
+const known = new Set(
+  Object.entries(cited)
+    .filter(([, keys]) => !keys.includes("compound"))
+    .map(([word]) => normalize(word)),
+);
+const isCompound = (word: string) =>
+  Array.from({ length: word.length }, (_, index) => index).some(
+    (index) => known.has(word.slice(0, index)) && known.has(word.slice(index)),
+  );
+
 const unconfirmed: string[] = [];
 const links: string[] = [];
 for (const [word, keys] of Object.entries(cited)) {
@@ -54,6 +64,7 @@ for (const [word, keys] of Object.entries(cited)) {
   for (const key of keys) {
     const text = texts[key];
     if (text !== undefined && !text.includes(needle)) unconfirmed.push(`${word}: not in ${key}`);
+    if (key === "compound" && !isCompound(needle)) unconfirmed.push(`${word}: no compound`);
   }
   // A food named by the word itself: "Mohn", "Mohn gemahlen", "Rosine/Sultanine (...)".
   const named = foods.filter((food) =>

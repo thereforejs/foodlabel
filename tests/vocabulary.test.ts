@@ -108,6 +108,8 @@ const bakery: [string, AllergenId[]][] = [
   ["Mandeln", ["nuts"]],
   ["Mandelkerne", ["nuts"]],
   ["Mandelmehl", ["nuts"]],
+  ["Haselnussgrieß", ["nuts"]],
+  ["Mandelgrieß", ["nuts"]],
   ["Walnusskerne", ["nuts"]],
   ["Cashewkerne", ["nuts"]],
   ["Kaschunüsse", ["nuts"]],
@@ -128,6 +130,8 @@ const bakery: [string, AllergenId[]][] = [
   ["Linsenmehl", none],
   ["Kokosfett", none],
   ["Kokosflocken", none],
+  ["Kokosraspel", none],
+  ["Kokosraspeln", none],
   ["Edelkastanie", none],
   ["Maronen", none],
   // oils and fats
@@ -271,6 +275,17 @@ const bakery: [string, AllergenId[]][] = [
   ["Wasser", none],
   // traps
   ["Milchsäure", none],
+  // "Eiweiß" alone is egg white; a plant protein is no egg
+  ["Erbseneiweiß", none],
+  ["Erbsenprotein", none],
+  ["Kartoffeleiweiß", none],
+  ["Kartoffelprotein", none],
+  ["Reiseiweiß", none],
+  ["Reisprotein", none],
+  ["Hafereiweiß", ["gluten"]],
+  ["Weizeneiweiß", ["gluten"]],
+  ["Sojaeiweiß", ["soybeans"]],
+  ["Lupineneiweiß", ["lupin"]],
   ["Kokosmilch", none],
   ["Erdmandeln", none],
   ["Erdnussbutter", ["peanuts"]],
@@ -301,6 +316,8 @@ describe("words that leave the cereal open are refused until it is named", () =>
     ["Roggensauerteig", "Wasser, ROGGENSAUERTEIG"],
     ["Dinkelflocken", "Wasser, DINKELFLOCKEN (WEIZEN)"],
     ["Kaschunüsse", "Wasser, KASCHUNÜSSE"],
+    ["Haselnussgrieß", "Wasser, HASELNUSSGRIESS"],
+    ["Erbseneiweiß", "Wasser, Erbseneiweiß"],
     ["Rapsöl", "Wasser, Rapsöl"],
   ])("%s -> %s", (name, text) => {
     expect(declare(name)).toBe(text);
@@ -342,6 +359,9 @@ describe("the vocabulary itself", () => {
     "maisgriess",
     "reisgriess",
     "schmalz",
+    "erbseneiweiss",
+    "kartoffeleiweiss",
+    "reiseiweiss",
   ];
 
   test("a neutral word hides no allergen word, except the traps and the letters 'ei'", () => {
