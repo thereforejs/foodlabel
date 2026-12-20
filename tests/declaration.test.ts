@@ -65,7 +65,7 @@ describe("allergen named in brackets when the name does not say it (2017/C 428/0
   });
 
   test("an unknown name is refused, never treated as safe", () => {
-    expect(() => declare([g("Buchweizen", 10), g("Wasser", 90)])).toThrow("buchweizen");
+    expect(() => declare([g("Backpulver", 10), g("Wasser", 90)])).toThrow("backpulver");
   });
 });
 

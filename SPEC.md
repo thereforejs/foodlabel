@@ -304,6 +304,26 @@ order by weight; `smallIngredientsAnyOrder` only allows a stable alternative (e.
 - **Annex II is exhaustive.** Buckwheat, coconut, poppy, nutmeg, pine nuts, tiger nut, maize, rice,
   millet, sorghum, teff, amaranth and quinoa are not allergens. Peanut is its own group, not a tree nut. "Ei"
   means eggs of all poultry, "Milch" milk of all farmed animals.
+- **Form and qualifier words.** "Mehl", "Grieß", "Dunst", "Schrot", "Backschrot", "Kleie", "Flocken",
+  "Keim(e)", "Vollkorn", "Korn" and "Körner" are forms of a cereal (Leitsätze für Brot und Kleingebäck
+  1.1.9, 1.1.10); "Speise", "Type", "Pulver", "Trocken" and the like are qualifiers that name no food.
+  A form names a cereal (gluten, refused with `allergen.sourceMissing` until the cereal is named;
+  "Grieß" alone is declared as wheat) unless its own word, or the part right before it (separated by
+  a space or hyphen), names a **base**: what the form can be made of. Bases are cereals and
+  pseudo-cereals (also for "Vollkorn", which only a grain is made into), and nuts, coconut, oil seeds,
+  legumes, soy, lupin, potato, tapioca and chestnut (Leitsätze für Feine Backwaren 1.1.8, Leitsätze
+  Brot 2.2.1.1); each base names its evidence, mostly a BLS 4.0 flour, grits or meal. So "Kokos-Grieß"
+  is coconut and "Dinkel Vollkornmehl" spelt (WEIZEN), while "Vanillegrieß", "Grieß Kokos" and "Hefe
+  Vollkornmehl" stay cereal: a flavour, sugar, salt, water, yeast, starch or milk is no base, and a
+  base after the form is none.
+  "Sauerteig" is no form: a sourdough is always made of cereal products (1.1.5), so a sourdough
+  without its cereal named is refused, even "Kartoffelsauerteig".
+- **Protein and class words.** "Eiweiß" alone is egg white; right after a base in the same word,
+  "Protein" names that base's protein ("Weizenprotein" gluten, "Kokosprotein" none). "Eiweiß" does so
+  only after a grain, legume, potato or soy ("Linseneiweiß" none); after nuts, coconut or seeds it
+  can be egg white (macaroons), so "Kokoseiweiß" keeps egg.
+  Class names that can hide an allergen ("Leguminosen", "Ölsaaten", "Ölsamen", "Protein" without a
+  base) are refused until the specific food is named (4.9).
 - **No exception for**: refined peanut oil, soy lecithin, malt extract (barley), wheat starch, sesame
   oil.
 - **Allergens beat every exception.** Class names, processing aids, carry-over, carriers and the 2 %
@@ -559,8 +579,7 @@ practice, already folded into this document).
 
 ## 12. Open questions
 
-1. BLS 4.0: the old imprint on blsdb.de says "private use only", the download page says CC BY 4.0; a
-   written confirmation from the MRI (bls.karlsruhe@mri.bund.de) settles it before the data ships.
+1. ~~BLS 4.0 license~~: decided 2026-11-17, usable under CC BY 4.0 with attribution (MRI as publisher).
 2. Annex II: changed after 2018? Verify the current consolidated version.
 3. Energy: must organic acids (sourdough) and fibre enter the energy when not declared?
 4. Rounding at the boundary (9.96 g fat: "10 g" or "10,0 g"); meaning of the footnote "not applicable to

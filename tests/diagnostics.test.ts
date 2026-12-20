@@ -52,11 +52,11 @@ describe("errors refuse the result with a stable code and the path into the inpu
     ],
     [
       "unknown word",
-      [g("Wasser", 90), g("Buchweizen", 10)],
+      [g("Wasser", 90), g("Backpulver", 10)],
       {
         code: "ingredient.unknown",
         path: "[1]",
-        params: { name: "Buchweizen", words: "buchweizen" },
+        params: { name: "Backpulver", words: "backpulver" },
       },
     ],
     [
@@ -118,8 +118,8 @@ describe("errors refuse the result with a stable code and the path into the inpu
   });
 
   test("the message names path and cause for developers", () => {
-    expect(() => createDeclaration([g("Wasser", 90), g("Buchweizen", 10)])).toThrow(
-      '[1]: "Buchweizen" has unknown words: buchweizen',
+    expect(() => createDeclaration([g("Wasser", 90), g("Backpulver", 10)])).toThrow(
+      '[1]: "Backpulver" has unknown words: backpulver',
     );
   });
 });
