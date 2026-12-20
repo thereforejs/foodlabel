@@ -112,6 +112,13 @@ const bakery: [string, AllergenId[]][] = [
   ["Mandelmehl", ["nuts"]],
   ["Haselnussgrieß", ["nuts"]],
   ["Mandelgrieß", ["nuts"]],
+  ["Pistaziengrieß", ["nuts"]],
+  ["Walnussgrieß", ["nuts"]],
+  ["Cashewgrieß", ["nuts"]],
+  ["Pekannussgrieß", ["nuts"]],
+  ["Pecannussgrieß", ["nuts"]],
+  ["Paranussgrieß", ["nuts"]],
+  ["Macadamiagrieß", ["nuts"]],
   ["Walnusskerne", ["nuts"]],
   ["Cashewkerne", ["nuts"]],
   ["Kaschunüsse", ["nuts"]],
@@ -321,6 +328,7 @@ describe("words that leave the cereal open are refused until it is named", () =>
     ["Dinkelflocken", "Wasser, DINKELFLOCKEN (WEIZEN)"],
     ["Kaschunüsse", "Wasser, KASCHUNÜSSE"],
     ["Haselnussgrieß", "Wasser, HASELNUSSGRIESS"],
+    ["Pistaziengrieß", "Wasser, PISTAZIENGRIESS"],
     ["Erbseneiweiß", "Wasser, Erbseneiweiß"],
     ["Rapsöl", "Wasser, Rapsöl"],
   ])("%s -> %s", (name, text) => {
@@ -389,11 +397,13 @@ describe("the vocabulary itself", () => {
     ...Object.keys(vocabulary.allergens[id].indirect ?? {}),
   ];
 
-  // Singular, plural and compound forms built from an allergen word must never read as harmless.
-  // They may be unknown (refused), never known without the allergen.
+  // Forms built from an allergen word (ending e/en/n/s removed or added, umlauts undone as in
+  // "Schalenfrüchte" -> "Schalenfrucht", and +kerne, +mehl, +grieß, +stücke) must never read as
+  // harmless. They may be unknown (refused), never known without the allergen.
   test("forms of an allergen word keep the allergen or stay unknown", () => {
     const forms = (word: string) => {
-      const stems = [word, word.replace(/(en|e|n|s)$/, "")];
+      const plain = word.replace(/[äöü]/g, (char) => ({ ä: "a", ö: "o", ü: "u" })[char] ?? char);
+      const stems = [word, plain].flatMap((form) => [form, form.replace(/(en|e|n|s)$/, "")]);
       const endings = ["", "e", "en", "n", "s", "kerne", "mehl", "grieß", "stücke"];
       return stems.flatMap((stem) => endings.map((ending) => stem + ending));
     };

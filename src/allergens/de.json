@@ -203,7 +203,14 @@
         "Kaschunuss",
         "Pecannuss",
         "Haselnussgrieß",
-        "Mandelgrieß"
+        "Mandelgrieß",
+        "Pistaziengrieß",
+        "Walnussgrieß",
+        "Cashewgrieß",
+        "Pekannussgrieß",
+        "Pecannussgrieß",
+        "Paranussgrieß",
+        "Macadamiagrieß"
       ],
       "indirect": {
         "Schalenfrüchte": null,
@@ -233,7 +240,14 @@
         "Pecannuss": "Pekannuss",
         "Pecannüsse": "Pekannuss",
         "Haselnussgrieß": "Haselnuss",
-        "Mandelgrieß": "Mandel"
+        "Mandelgrieß": "Mandel",
+        "Pistaziengrieß": "Pistazie",
+        "Walnussgrieß": "Walnuss",
+        "Cashewgrieß": "Cashewnuss",
+        "Pekannussgrieß": "Pekannuss",
+        "Pecannussgrieß": "Pekannuss",
+        "Paranussgrieß": "Paranuss",
+        "Macadamiagrieß": "Macadamianuss"
       }
     },
     "celery": {
@@ -1008,7 +1022,14 @@
     "Schalenfrucht": ["variant"],
     "Schalenobst": ["curated-trap"],
     "Hirsegrieß": ["curated-trap"],
-    "Buchweizengrieß": ["curated-trap"]
+    "Buchweizengrieß": ["curated-trap"],
+    "Pistaziengrieß": ["curated-trap"],
+    "Walnussgrieß": ["curated-trap"],
+    "Cashewgrieß": ["curated-trap"],
+    "Pekannussgrieß": ["curated-trap"],
+    "Pecannussgrieß": ["curated-trap"],
+    "Paranussgrieß": ["curated-trap"],
+    "Macadamiagrieß": ["curated-trap"]
   },
   "notes": {
     "Erbseneiweiß": "Eiweiß here means protein, as in BLS \"Eiweißbrot/Proteinbrot\"; pea protein, no egg",
@@ -1017,8 +1038,15 @@
     "Hafereiweiß": "Eiweiß here means protein; oat protein is gluten, no egg",
     "Haselnussgrieß": "ground hazelnut; Grieß here is no wheat semolina",
     "Mandelgrieß": "ground almond; Grieß here is no wheat semolina",
-    "Hirsegrieß": "millet grits, no gluten (Leitsätze Brot 1.1.8.2); Grieß alone means wheat",
-    "Buchweizengrieß": "buckwheat grits (BLS \"Buchweizen Grieß\"), a pseudo-cereal without gluten (Leitsätze Brot 1.1.8.3)",
-    "Schalenobst": "older word for Schalenfrüchte (Annex II No 8); declared like it, the kind stays open"
+    "Hirsegrieß": "millet grits, no gluten (Leitsätze Brot 1.1.8.2 c); Grieß alone means wheat",
+    "Buchweizengrieß": "buckwheat grits (BLS \"Buchweizen Grieß\"), a pseudo-cereal without gluten (Leitsätze Brot 1.1.8.3 b)",
+    "Schalenobst": "older word for Schalenfrüchte (Annex II No 8); declared like it, the kind stays open",
+    "Pistaziengrieß": "ground pistachio; Grieß here is no wheat semolina",
+    "Walnussgrieß": "ground walnut; Grieß here is no wheat semolina",
+    "Cashewgrieß": "ground cashew; Grieß here is no wheat semolina",
+    "Pekannussgrieß": "ground pecan; Grieß here is no wheat semolina",
+    "Pecannussgrieß": "ground pecan; Grieß here is no wheat semolina",
+    "Paranussgrieß": "ground Brazil nut; Grieß here is no wheat semolina",
+    "Macadamiagrieß": "ground macadamia; Grieß here is no wheat semolina"
   }
 }
