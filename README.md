@@ -22,6 +22,8 @@ label:
 - resolves nested recipes top down to exact weights (no floating point, via
   [`@thereforejs/decy`](https://github.com/thereforejs/decy)) and sorts by weight
 - merges the same ingredient across levels, or keeps a compound ingredient in brackets
+- names flour without its type number: "Weizenmehl Type 550" and "Weizenmehl Type 1050" are one
+  "Weizenmehl"
 - finds the 14 allergens of Annex II by whole words, never by substring: "Milchsäure" is not milk,
   "Buchweizen" is not wheat
 - highlights allergens and names the allergen where the name does not: "Grieß (WEIZEN)",

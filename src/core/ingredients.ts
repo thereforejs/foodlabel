@@ -11,6 +11,7 @@ import {
   sum,
   toDecimalString,
 } from "@thereforejs/decy";
+import { labelName } from "./names.ts";
 import additivesDe from "../additives/de.json" with { type: "json" };
 import allergensDe from "../allergens/de.json" with { type: "json" };
 import { ALLERGEN_IDS } from "../allergens/ids.ts";
@@ -100,12 +101,13 @@ function resolve(
     // A raw material's own amount covers its whole ingredient list; amounts below it are included.
     const sulphite = inheritedSulphite ?? own;
     if (!ingredient.children?.length) {
+      const name = labelName(ingredient.name);
       const additive = catalog.identify(ingredient, at);
-      const match = detect(ingredient.name);
-      const unknown = additive && catalog.knows(ingredient.name) ? [] : match.unknown;
+      const match = detect(name);
+      const unknown = additive && catalog.knows(name) ? [] : match.unknown;
       return [
         {
-          name: ingredient.name,
+          name,
           path: at,
           weight,
           ...match,
