@@ -14,6 +14,10 @@ export interface AllergenVocabulary {
   allergens: Record<AllergenId, AllergenWords>;
   /** Pieces without an allergen, and whole words that must never match one. */
   neutral: string[];
+  /** Citation of each source, by key. */
+  sources?: Record<string, string>;
+  /** The keys of `sources` each word comes from. */
+  wordSources?: Record<string, string[]>;
 }
 
 export interface AllergenWords {

@@ -37,7 +37,7 @@ describe("collectTraces", () => {
 
   test("an unknown word is refused with its path", () => {
     expect(() =>
-      collectTraces([g("Wasser", 1), g("Glasur", 1, { traces: ["Sesam", "Buchweizen"] })]),
+      collectTraces([g("Wasser", 1), g("Glasur", 1, { traces: ["Sesam", "Backpulver"] })]),
     ).toThrow(
       expect.objectContaining({
         diagnostics: [expect.objectContaining({ code: "trace.unknown", path: "[1].traces[1]" })],

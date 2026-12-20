@@ -1,0 +1,373 @@
+import { describe, expect, test } from "vite-plus/test";
+import de from "../src/allergens/de.json" with { type: "json" };
+import { ALLERGEN_IDS } from "../src/allergens/ids.ts";
+import { createAllergenDetector, normalizeTerm } from "../src/core/allergens.ts";
+import { createDeclaration } from "../src/output/declaration.ts";
+import type { AllergenId, AllergenVocabulary, Ingredient } from "../src/types/index.ts";
+
+const vocabulary: AllergenVocabulary = de;
+const detector = createAllergenDetector(vocabulary);
+const detect = (name: string) => {
+  const { allergens, unknown } = detector(name);
+  return { allergens, unknown };
+};
+
+const none: AllergenId[] = [];
+
+// Real bakery raw materials and ingredient names, as written on supplier specifications and labels.
+const bakery: [string, AllergenId[]][] = [
+  // cereals and cereal products
+  ["Weizenmehl", ["gluten"]],
+  ["Roggenmehl", ["gluten"]],
+  ["Roggenvollkornmehl", ["gluten"]],
+  ["Weizenvollkornmehl", ["gluten"]],
+  ["Roggenschrot", ["gluten"]],
+  ["Roggenvollkornschrot", ["gluten"]],
+  ["Roggenbackschrot", ["gluten"]],
+  ["Weizenvollkornschrot", ["gluten"]],
+  ["Haferschrot", ["gluten"]],
+  ["Gerstenschrot", ["gluten"]],
+  ["Haferflocken", ["gluten"]],
+  ["Weizenflocken", ["gluten"]],
+  ["Roggenflocken", ["gluten"]],
+  ["Dinkelflocken", ["gluten"]],
+  ["Dinkelmehl", ["gluten"]],
+  ["Dinkelvollkornmehl", ["gluten"]],
+  ["Emmervollkornmehl", ["gluten"]],
+  ["Einkornmehl", ["gluten"]],
+  ["Hartweizengrieß", ["gluten"]],
+  ["Weichweizengrieß", ["gluten"]],
+  ["Weizendunst", ["gluten"]],
+  ["Weizenkleie", ["gluten"]],
+  ["Haferkleie", ["gluten"]],
+  ["Weizenspeisekleie", ["gluten"]],
+  ["Haferspeisekleie", ["gluten"]],
+  ["Weizenkeime", ["gluten"]],
+  ["Weizenstärke", ["gluten"]],
+  ["Weizenkleber", ["gluten"]],
+  ["Weizenprotein", ["gluten"]],
+  ["Weizeneiweiß", ["gluten"]],
+  ["Gerstengraupen", ["gluten"]],
+  ["Weizensauerteig", ["gluten"]],
+  ["Roggensauerteig", ["gluten"]],
+  ["Grünkernschrot", ["gluten"]],
+  // malts: the cereal named, or refused later as allergen.sourceMissing
+  ["Gerstenmalz", ["gluten"]],
+  ["Gerstenmalzmehl", ["gluten"]],
+  ["Roggenmalzmehl", ["gluten"]],
+  ["Weizenmalzmehl", ["gluten"]],
+  ["Gerstenmalzextrakt", ["gluten"]],
+  ["Malzmehl", ["gluten"]],
+  ["Malzextrakt", ["gluten"]],
+  // cereals and pseudo-cereals without gluten, starches, sugars from starch
+  ["Buchweizen", none],
+  ["Buchweizenmehl", none],
+  ["Hirse", none],
+  ["Hirseflocken", none],
+  ["Braunhirse", none],
+  ["Amaranth", none],
+  ["Quinoa", none],
+  ["Sorghum", none],
+  ["Maisgrieß", none],
+  ["Maismehl", none],
+  ["Maisflocken", none],
+  ["Maisstärke", none],
+  ["Reismehl", none],
+  ["Reisstärke", none],
+  ["Wildreis", none],
+  ["Kartoffelstärke", none],
+  ["Kartoffelflocken", none],
+  ["Tapiokastärke", none],
+  ["Speisestärke", none],
+  ["Esskastanienmehl", none],
+  ["Kastanienmehl", none],
+  ["Glukosesirup", none],
+  ["Glucosesirup", none],
+  ["Maltodextrin", none],
+  ["Dextrose", none],
+  // seeds and kernels
+  ["Sonnenblumenkerne", none],
+  ["Sonnenblumenkern", none],
+  ["Kürbiskerne", none],
+  ["Leinsamen", none],
+  ["Leinsaat", none],
+  ["Mohn", none],
+  ["Mohnsamen", none],
+  ["Chiasamen", none],
+  ["Hanfsamen", none],
+  ["Pinienkerne", none],
+  ["Ölsaaten", none],
+  ["Ölsamen", none],
+  ["Sesam", ["sesame"]],
+  ["Sesamsaat", ["sesame"]],
+  ["Sesamsamen", ["sesame"]],
+  ["Senfsaat", ["mustard"]],
+  // nuts (Annex II No 8), peanuts, legumes
+  ["Haselnusskerne", ["nuts"]],
+  ["Haselnüsse", ["nuts"]],
+  ["Mandeln", ["nuts"]],
+  ["Mandelkerne", ["nuts"]],
+  ["Mandelmehl", ["nuts"]],
+  ["Walnusskerne", ["nuts"]],
+  ["Cashewkerne", ["nuts"]],
+  ["Kaschunüsse", ["nuts"]],
+  ["Pecannüsse", ["nuts"]],
+  ["Pekannusskerne", ["nuts"]],
+  ["Pistazienkerne", ["nuts"]],
+  ["Macadamianüsse", ["nuts"]],
+  ["Marzipan", ["nuts"]],
+  ["Erdnüsse", ["peanuts"]],
+  ["Erdnusskerne", ["peanuts"]],
+  ["Erdnussöl", ["peanuts"]],
+  ["Sojamehl", ["soybeans"]],
+  ["Sojaöl", ["soybeans"]],
+  ["Süßlupinenmehl", ["lupin"]],
+  ["Lupinenmehl", ["lupin"]],
+  ["Kichererbsenmehl", none],
+  ["Erbsenmehl", none],
+  ["Linsenmehl", none],
+  ["Kokosfett", none],
+  ["Kokosflocken", none],
+  ["Edelkastanie", none],
+  ["Maronen", none],
+  // oils and fats
+  ["Rapsöl", none],
+  ["Sonnenblumenöl", none],
+  ["Olivenöl", none],
+  ["Palmfett", none],
+  ["Palmöl", none],
+  ["Palmkernfett", none],
+  ["Kokosöl", none],
+  ["Distelöl", none],
+  ["Leinöl", none],
+  ["Kürbiskernöl", none],
+  ["Pflanzenöl", none],
+  ["Pflanzenfett", none],
+  ["Schweineschmalz", none],
+  ["Rindergelatine", none],
+  ["Gelatine", none],
+  ["pflanzliche Öle", none],
+  ["pflanzliche Fette", none],
+  ["Palmfett ganz gehärtet", none],
+  ["Kokosfett teilweise gehärtet", none],
+  ["Butterschmalz", ["milk"]],
+  ["Butterreinfett", ["milk"]],
+  // milk
+  ["Butter", ["milk"]],
+  ["Süßrahmbutter", ["milk"]],
+  ["Sauerrahmbutter", ["milk"]],
+  ["Schlagsahne", ["milk"]],
+  ["Sahne", ["milk"]],
+  ["Sauerrahm", ["milk"]],
+  ["Speisequark", ["milk"]],
+  ["Magerquark", ["milk"]],
+  ["Frischkäse", ["milk"]],
+  ["Schichtkäse", ["milk"]],
+  ["Mascarpone", ["milk"]],
+  ["Ricotta", ["milk"]],
+  ["Mozzarella", ["milk"]],
+  ["Emmentaler", ["milk"]],
+  ["Gouda", ["milk"]],
+  ["Parmesan", ["milk"]],
+  ["Feta", ["milk"]],
+  ["Vollmilch", ["milk"]],
+  ["Vollmilchpulver", ["milk"]],
+  ["Magermilchpulver", ["milk"]],
+  ["Trockenmilch", ["milk"]],
+  ["Kondensmilch", ["milk"]],
+  ["Dickmilch", ["milk"]],
+  ["Sauermilch", ["milk"]],
+  ["Buttermilch", ["milk"]],
+  ["Buttermilchpulver", ["milk"]],
+  ["Joghurt", ["milk"]],
+  ["Joghurtpulver", ["milk"]],
+  ["Magermilchjoghurtpulver", ["milk"]],
+  ["Molkenpulver", ["milk"]],
+  ["Süßmolkenpulver", ["milk"]],
+  ["Milchzucker", ["milk"]],
+  ["Lactose", ["milk"]],
+  ["Milcheiweiß", ["milk"]],
+  // eggs
+  ["Vollei", ["eggs"]],
+  ["Volleipulver", ["eggs"]],
+  ["Hühnerei", ["eggs"]],
+  ["Hühnereier", ["eggs"]],
+  ["Eigelb", ["eggs"]],
+  ["Eiklar", ["eggs"]],
+  ["Eiklarpulver", ["eggs"]],
+  ["Trockenei", ["eggs"]],
+  // sugars, syrups, cocoa
+  ["Zucker", none],
+  ["Puderzucker", none],
+  ["Rohzucker", none],
+  ["Vanillezucker", none],
+  ["Vanillinzucker", none],
+  ["Traubenzucker", none],
+  ["Fruchtzucker", none],
+  ["Invertzuckersirup", none],
+  ["Karamellzuckersirup", none],
+  ["Karamell", none],
+  ["Honig", none],
+  ["Melasse", none],
+  ["Ahornsirup", none],
+  ["Agavendicksaft", none],
+  ["Kakaopulver", none],
+  ["Kakao", none],
+  ["Kakaomasse", none],
+  ["Kakaobutter", none],
+  // dried and candied fruit, fruit, vegetables
+  ["Rosinen", none],
+  ["Sultaninen", none],
+  ["Korinthen", none],
+  ["Cranberries", none],
+  ["Datteln", none],
+  ["Feigen", none],
+  ["Aprikosen", none],
+  ["Pflaumen", none],
+  ["Orangeat", none],
+  ["Zitronat", none],
+  ["Sauerkirschen", none],
+  ["Kirschen", none],
+  ["Weintrauben", none],
+  ["Äpfel", none],
+  ["Apfelsaft", none],
+  ["Birnen", none],
+  ["Ananas", none],
+  ["Erdbeeren", none],
+  ["Himbeeren", none],
+  ["Heidelbeeren", none],
+  ["Johannisbeerkonzentrat", none],
+  ["Fruchtmark", none],
+  ["Zitronenschale", none],
+  ["Orangenschale", none],
+  ["Trockenfrüchte", none],
+  ["Zwiebeln", none],
+  ["Karotten", none],
+  // spices, leavening, salt, other
+  ["Gewürze", none],
+  ["Kräuter", none],
+  ["Kümmel", none],
+  ["Fenchel", none],
+  ["Anis", none],
+  ["Koriander", none],
+  ["Zimt", none],
+  ["Muskatnuss", none],
+  ["Vanille", none],
+  ["Hefe", none],
+  ["Backhefe", none],
+  ["Frischhefe", none],
+  ["Trockenhefe", none],
+  ["Hirschhornsalz", none],
+  ["Pottasche", none],
+  ["Natron", none],
+  ["Speisesalz", none],
+  ["Jodsalz", none],
+  ["Meersalz", none],
+  ["natürliches Aroma", none],
+  ["Aromen", none],
+  ["Enzyme", none],
+  ["Rum", none],
+  ["Kaffee", none],
+  ["Wasser", none],
+  // traps
+  ["Milchsäure", none],
+  ["Kokosmilch", none],
+  ["Erdmandeln", none],
+  ["Erdnussbutter", ["peanuts"]],
+];
+
+describe("bakery raw materials are known", () => {
+  test("the table is large", () => {
+    expect(bakery.length).toBeGreaterThanOrEqual(150);
+  });
+
+  test.each(bakery)("%s", (name, allergens) => {
+    expect(detect(name)).toEqual({ allergens, unknown: [] });
+  });
+});
+
+const declare = (name: string) =>
+  createDeclaration([
+    { name: "Wasser", quantity: 90, unit: "weight" },
+    { name, quantity: 10, unit: "weight" } satisfies Ingredient,
+  ]);
+
+describe("words that leave the cereal open are refused until it is named", () => {
+  test.each(["Sauerteig", "Getreide", "Graupen", "Kleber", "Dunst", "Malzmehl"])("%s", (name) => {
+    expect(() => declare(name)).toThrow(name);
+  });
+
+  test.each([
+    ["Roggensauerteig", "Wasser, ROGGENSAUERTEIG"],
+    ["Dinkelflocken", "Wasser, DINKELFLOCKEN (WEIZEN)"],
+    ["Kaschunüsse", "Wasser, KASCHUNÜSSE"],
+    ["Rapsöl", "Wasser, Rapsöl"],
+  ])("%s -> %s", (name, text) => {
+    expect(declare(name)).toBe(text);
+  });
+});
+
+// Compound foods whose composition varies by product: the specification has to list their parts.
+describe("compound foods stay unknown", () => {
+  test.each([
+    "Backpulver",
+    "Backmittel",
+    "Margarine",
+    "Schokolade",
+    "Kuvertüre",
+    "Fondant",
+    "Nougatcreme",
+  ])("%s", (name) => {
+    expect(detect(name).unknown).not.toEqual([]);
+  });
+});
+
+describe("the vocabulary itself", () => {
+  const allergenWords = ALLERGEN_IDS.flatMap((id) => [
+    ...vocabulary.allergens[id].terms,
+    ...Object.keys(vocabulary.allergens[id].indirect ?? {}),
+  ]).map(normalizeTerm);
+
+  // Whole words that contain an allergen word and are not one (Annex II is exhaustive).
+  const traps = [
+    "milchsäure",
+    "kokosmilch",
+    "kakaobutter",
+    "sheabutter",
+    "muskatnuss",
+    "kokosnuss",
+    "erdmandel",
+    "erdmandeln",
+    "buchweizen",
+    "maisgriess",
+    "reisgriess",
+    "schmalz",
+  ];
+
+  test("a neutral word hides no allergen word, except the traps and the letters 'ei'", () => {
+    const hiding = vocabulary.neutral
+      .map(normalizeTerm)
+      .filter((word) => !traps.includes(word))
+      .filter((word) => allergenWords.some((term) => term !== "ei" && word.includes(term)));
+    expect(hiding).toEqual([]);
+  });
+
+  test("every word names its source, and every source is listed", () => {
+    const words = [
+      ...vocabulary.neutral,
+      ...ALLERGEN_IDS.flatMap((id) => [
+        ...vocabulary.allergens[id].terms,
+        ...Object.keys(vocabulary.allergens[id].indirect ?? {}),
+      ]),
+    ];
+    const cited = vocabulary.wordSources ?? {};
+    expect(words.filter((word) => !cited[word]?.length)).toEqual([]);
+    expect(Object.keys(cited).filter((word) => !words.includes(word))).toEqual([]);
+    const listed = Object.keys(vocabulary.sources ?? {});
+    expect(
+      Object.values(cited)
+        .flat()
+        .filter((key) => !listed.includes(key)),
+    ).toEqual([]);
+  });
+});
