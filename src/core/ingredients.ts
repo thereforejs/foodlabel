@@ -132,7 +132,12 @@ function resolve(
     // A product made of one ingredient is that ingredient: "Sauerteig" declares "Roggenmehl, Wasser".
     const isProduct = parent === undefined && ingredients.length === 1;
     return (ingredient.group ?? options.group) && !isProduct
-      ? [{ ...toGroup(ingredient.name, at, weight, present(children)), quid: ingredient.quid }]
+      ? [
+          {
+            ...toGroup(labelName(ingredient.name), at, weight, present(children)),
+            quid: ingredient.quid,
+          },
+        ]
       : children;
   });
   return merge(items);

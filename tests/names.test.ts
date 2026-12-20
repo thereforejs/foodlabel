@@ -8,6 +8,22 @@ describe("labelName", () => {
     expect(labelName("Roggenmehl Typ 1150")).toBe("Roggenmehl");
     expect(labelName("Weizenmehl Type 812/1050")).toBe("Weizenmehl");
     expect(labelName("Dinkelmehl type 630")).toBe("Dinkelmehl");
+    expect(labelName("Weizenmehl-Type 550")).toBe("Weizenmehl");
+    expect(labelName("Weizenmehl Type-550")).toBe("Weizenmehl");
+    expect(labelName("Weizenmehl Type 812 / 1050")).toBe("Weizenmehl");
+    expect(labelName("Roggenbackschrot Type 1800 grob")).toBe("Roggenbackschrot grob");
+  });
+
+  test("keeps a type number that does not follow a flour", () => {
+    expect(labelName("Zucker Type 1")).toBe("Zucker Type 1");
+    expect(labelName("Weizenmehl Type")).toBe("Weizenmehl Type");
+  });
+
+  test("stays linear on long whitespace", () => {
+    const name = `Weizenmehl${" ".repeat(200_000)}x`;
+    const start = performance.now();
+    labelName(name);
+    expect(performance.now() - start).toBeLessThan(200);
   });
 
   test("keeps names without a type number", () => {
@@ -45,5 +61,28 @@ describe("flour types in the declaration", () => {
         },
       ]),
     ).toBe("WEIZENMEHL, Backmittel (WEIZENMEHL, Speisesalz)");
+  });
+
+  test("a compound ingredient named after a flour type loses it too", () => {
+    expect(
+      createDeclaration([
+        {
+          name: "Weizenmehl Type 1050",
+          quantity: 100,
+          unit: "weight",
+          group: true,
+          children: [
+            { name: "Weizenmehl", quantity: 99, unit: "percent" },
+            {
+              name: "Ascorbinsäure",
+              quantity: 1,
+              unit: "percent",
+              eNumberCategory: "Mehlbehandlungsmittel",
+            },
+          ],
+        },
+        { name: "Wasser", quantity: 50, unit: "weight" },
+      ]),
+    ).toBe("Weizenmehl (WEIZENMEHL, Mehlbehandlungsmittel: Ascorbinsäure), Wasser");
   });
 });
