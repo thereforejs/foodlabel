@@ -69,6 +69,8 @@ const bakery: [string, AllergenId[]][] = [
   ["Quinoa", none],
   ["Sorghum", none],
   ["Maisgrieß", none],
+  ["Hirsegrieß", none],
+  ["Buchweizengrieß", none],
   ["Maismehl", none],
   ["Maisflocken", none],
   ["Maisstärke", none],
@@ -118,6 +120,11 @@ const bakery: [string, AllergenId[]][] = [
   ["Pistazienkerne", ["nuts"]],
   ["Macadamianüsse", ["nuts"]],
   ["Marzipan", ["nuts"]],
+  ["Schalenfrüchte", ["nuts"]],
+  ["Schalenfrucht", ["nuts"]],
+  ["Schalenobst", ["nuts"]],
+  ["Schalenfruchtkerne", ["nuts"]],
+  ["Schalenobstkerne", ["nuts"]],
   ["Erdnüsse", ["peanuts"]],
   ["Erdnusskerne", ["peanuts"]],
   ["Erdnussöl", ["peanuts"]],
@@ -248,14 +255,14 @@ const bakery: [string, AllergenId[]][] = [
   ["Zwiebeln", none],
   ["Karotten", none],
   // spices, leavening, salt, other
-  ["Gewürze", none],
-  ["Kräuter", none],
   ["Kümmel", none],
   ["Fenchel", none],
   ["Anis", none],
   ["Koriander", none],
   ["Zimt", none],
   ["Muskatnuss", none],
+  ["Petersilie", none],
+  ["Schnittlauch", none],
   ["Vanille", none],
   ["Hefe", none],
   ["Backhefe", none],
@@ -267,9 +274,6 @@ const bakery: [string, AllergenId[]][] = [
   ["Speisesalz", none],
   ["Jodsalz", none],
   ["Meersalz", none],
-  ["natürliches Aroma", none],
-  ["Aromen", none],
-  ["Enzyme", none],
   ["Rum", none],
   ["Kaffee", none],
   ["Wasser", none],
@@ -325,6 +329,7 @@ describe("words that leave the cereal open are refused until it is named", () =>
 });
 
 // Compound foods whose composition varies by product: the specification has to list their parts.
+// In doubt, declare (SPEC 10): a mixture name can hide Senf, Sellerie or a cereal carrier.
 describe("compound foods stay unknown", () => {
   test.each([
     "Backpulver",
@@ -334,6 +339,19 @@ describe("compound foods stay unknown", () => {
     "Kuvertüre",
     "Fondant",
     "Nougatcreme",
+    "Gewürz",
+    "Gewürze",
+    "Gewürzmischung",
+    "Brotgewürz",
+    "Kräuter",
+    "Kräutermischung",
+    "Aroma",
+    "Aromen",
+    "natürliches Aroma",
+    "Enzym",
+    "Enzyme",
+    "Mokkabohnen",
+    "Weinbrandbohnen",
   ])("%s", (name) => {
     expect(detect(name).unknown).not.toEqual([]);
   });
@@ -362,7 +380,33 @@ describe("the vocabulary itself", () => {
     "erbseneiweiss",
     "kartoffeleiweiss",
     "reiseiweiss",
+    "hirsegriess",
+    "buchweizengriess",
   ];
+
+  const words = (id: AllergenId) => [
+    ...vocabulary.allergens[id].terms,
+    ...Object.keys(vocabulary.allergens[id].indirect ?? {}),
+  ];
+
+  // Singular, plural and compound forms built from an allergen word must never read as harmless.
+  // They may be unknown (refused), never known without the allergen.
+  test("forms of an allergen word keep the allergen or stay unknown", () => {
+    const forms = (word: string) => {
+      const stems = [word, word.replace(/(en|e|n|s)$/, "")];
+      const endings = ["", "e", "en", "n", "s", "kerne", "mehl", "grieß", "stücke"];
+      return stems.flatMap((stem) => endings.map((ending) => stem + ending));
+    };
+    const lost = ALLERGEN_IDS.flatMap((id) =>
+      words(id).flatMap((word) =>
+        forms(word).filter((form) => {
+          const { allergens, unknown } = detect(form);
+          return unknown.length === 0 && !allergens.includes(id);
+        }),
+      ),
+    );
+    expect(lost).toEqual([]);
+  });
 
   test("a neutral word hides no allergen word, except the traps and the letters 'ei'", () => {
     const hiding = vocabulary.neutral
@@ -370,6 +414,14 @@ describe("the vocabulary itself", () => {
       .filter((word) => !traps.includes(word))
       .filter((word) => allergenWords.some((term) => term !== "ei" && word.includes(term)));
     expect(hiding).toEqual([]);
+  });
+
+  test("every curated trap gives its reason", () => {
+    const traps = Object.entries(vocabulary.wordSources ?? {})
+      .filter(([, keys]) => keys.includes("curated-trap"))
+      .map(([word]) => word);
+    expect(traps.filter((word) => !vocabulary.notes?.[word])).toEqual([]);
+    expect(Object.keys(vocabulary.notes ?? {}).filter((word) => !traps.includes(word))).toEqual([]);
   });
 
   test("every word names its source, and every source is listed", () => {

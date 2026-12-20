@@ -18,6 +18,8 @@ export interface AllergenVocabulary {
   sources?: Record<string, string>;
   /** The keys of `sources` each word comes from. */
   wordSources?: Record<string, string[]>;
+  /** Why a word cited as "curated-trap" means what it means. */
+  notes?: Record<string, string>;
 }
 
 export interface AllergenWords {
