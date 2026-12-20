@@ -337,7 +337,7 @@ describe("words that leave the cereal open are refused until it is named", () =>
 // A class name can hide an allergen: legumes (soy, peanut, lupin), oil seeds (sesame, mustard),
 // protein (milk, egg). In doubt, declare (SPEC 4.9): refused until the specific food is named.
 describe("class names are refused", () => {
-  test.each(["Leguminosen", "Ölsaaten", "Ölsamen", "Protein", "Milchprotein", "Leguminoseneiweiß"])(
+  test.each(["Leguminosen", "Ölsaaten", "Ölsamen", "Protein", "Leguminoseneiweiß"])(
     "%s",
     (name) => {
       expect(detect(name).unknown).not.toEqual([]);
@@ -350,13 +350,13 @@ describe("plant proteins", () => {
   test.each<[string, AllergenId[]]>([
     ["Eiweiß", ["eggs"]],
     ["Linseneiweiß", none],
-    ["Hanfeiweiß", none],
-    ["Rapseiweiß", none],
+    ["Hanfprotein", none],
+    ["Rapsprotein", none],
+    ["Kokosprotein", none],
     ["Erbseneiweiß", none],
     ["Erbsenprotein", none],
     ["Kartoffeleiweiß", none],
     ["Reisprotein", none],
-    ["Sonnenblumeneiweiß", none],
     ["Kichererbsenprotein", none],
     ["Hafereiweiß", ["gluten"]],
     ["Weizenprotein", ["gluten"]],
@@ -364,6 +364,15 @@ describe("plant proteins", () => {
     ["Lupinenprotein", ["lupin"]],
     ["Mandelprotein", ["nuts"]],
     ["Molkenprotein", ["milk"]],
+    ["Milchprotein", ["milk"]],
+    ["Eiprotein", ["eggs"]],
+    // Eiweiß after nuts, coconut or seeds may be egg white (macaroons): in doubt, egg
+    ["Kokoseiweiß", ["eggs"]],
+    ["Rapseiweiß", ["eggs"]],
+    ["Hanfeiweiß", ["eggs"]],
+    ["Mandeleiweiß", ["eggs", "nuts"]],
+    ["Haselnusseiweiß", ["eggs", "nuts"]],
+    ["Erdnusseiweiß", ["eggs", "peanuts"]],
     // no base before it: stays egg, in doubt
     ["Zuckereiweiß", ["eggs"]],
   ])("%s", (name, allergens) => {

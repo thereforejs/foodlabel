@@ -104,7 +104,8 @@
         "Eigelb",
         "Eidotter",
         "Eiklar",
-        "Eiweiß"
+        "Eiweiß",
+        "Eiprotein"
       ],
       "short": "Ei"
     },
@@ -175,7 +176,8 @@
         "Edamer",
         "Feta",
         "Molkenproteine",
-        "Molkenprotein"
+        "Molkenprotein",
+        "Milchprotein"
       ],
       "indirect": {
         "Molke": "Milch",
@@ -551,6 +553,7 @@
   ],
   "refused": ["Leguminosen", "Ölsaaten", "Ölsamen", "Protein"],
   "proteins": ["Eiweiß", "Protein"],
+  "eggWhite": ["Eiweiß"],
   "bases": {
     "Weizen": {
       "grain": true,
@@ -641,9 +644,11 @@
       "source": "Leitsätze Brot 1.1.8 (Getreide, Pseudogetreide), 2.1.5.2"
     },
     "Kartoffel": {
+      "protein": true,
       "source": "BLS K230000 Kartoffelstärke (Kartoffelmehl)"
     },
     "Kartoffeln": {
+      "protein": true,
       "source": "BLS K230000 Kartoffelstärke (Kartoffelmehl)"
     },
     "Tapioka": {
@@ -665,36 +670,47 @@
       "source": "Leitsätze Feine Backwaren 1.1.8: other milled products from seeds and roots (Esskastanienmehl)"
     },
     "Linse": {
+      "protein": true,
       "source": "BLS H730400 Linsenmehl"
     },
     "Linsen": {
+      "protein": true,
       "source": "BLS H730400 Linsenmehl"
     },
     "Erbse": {
+      "protein": true,
       "source": "BLS H710400 Erbsenmehl"
     },
     "Erbsen": {
+      "protein": true,
       "source": "BLS H710400 Erbsenmehl"
     },
     "Kichererbse": {
+      "protein": true,
       "source": "BLS H720400 Kichererbsenmehl"
     },
     "Kichererbsen": {
+      "protein": true,
       "source": "BLS H720400 Kichererbsenmehl"
     },
     "Soja": {
+      "protein": true,
       "source": "BLS H764400 Sojamehl vollfett"
     },
     "Sojabohne": {
+      "protein": true,
       "source": "BLS H764400 Sojamehl vollfett"
     },
     "Sojabohnen": {
+      "protein": true,
       "source": "BLS H764400 Sojamehl vollfett"
     },
     "Lupine": {
+      "protein": true,
       "source": "BLS H731400 Lupinenmehl"
     },
     "Lupinen": {
+      "protein": true,
       "source": "BLS H731400 Lupinenmehl"
     },
     "Haselnuss": {
@@ -1250,11 +1266,15 @@
     "Schalenfrucht": ["variant"],
     "Schalenobst": ["curated-trap"],
     "Molkenproteine": ["curated-trap"],
-    "Molkenprotein": ["curated-trap"]
+    "Molkenprotein": ["curated-trap"],
+    "Milchprotein": ["curated-trap"],
+    "Eiprotein": ["curated-trap"]
   },
   "notes": {
     "Schalenobst": "older word for Schalenfrüchte (Annex II No 8); declared like it, the kind stays open",
     "Molkenproteine": "milk protein: Annex VII Part B No 14 names Molkenproteine (split by the PDF layout, so not machine-checked)",
-    "Molkenprotein": "singular of Molkenproteine (Annex VII Part B No 14), milk protein"
+    "Molkenprotein": "singular of Molkenproteine (Annex VII Part B No 14), milk protein",
+    "Milchprotein": "milk protein, same as Milcheiweiß (Annex VII Part B No 14: Milcheiweiß aller Art)",
+    "Eiprotein": "egg protein, a product of eggs (Annex II No 3: Eier und daraus gewonnene Erzeugnisse)"
   }
 }

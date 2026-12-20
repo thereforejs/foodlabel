@@ -319,7 +319,9 @@ order by weight; `smallIngredientsAnyOrder` only allows a stable alternative (e.
   "Sauerteig" is no form: a sourdough is always made of cereal products (1.1.5), so a sourdough
   without its cereal named is refused, even "Kartoffelsauerteig".
 - **Protein and class words.** "Eiweiß" alone is egg white; right after a base in the same word,
-  "Eiweiß" and "Protein" name that base's protein ("Linseneiweiß" none, "Weizenprotein" gluten).
+  "Protein" names that base's protein ("Weizenprotein" gluten, "Kokosprotein" none). "Eiweiß" does so
+  only after a grain, legume, potato or soy ("Linseneiweiß" none); after nuts, coconut or seeds it
+  can be egg white (macaroons), so "Kokoseiweiß" keeps egg.
   Class names that can hide an allergen ("Leguminosen", "Ölsaaten", "Ölsamen", "Protein" without a
   base) are refused until the specific food is named (4.9).
 - **No exception for**: refined peanut oil, soy lecithin, malt extract (barley), wheat starch, sesame

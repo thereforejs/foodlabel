@@ -20,11 +20,16 @@ export interface AllergenVocabulary {
    * What a form can be made of, with the evidence: "Kokos" makes "Kokosgrieß" coconut, while
    * "Vanillegrieß" stays wheat. `grain` (cereals, pseudo-cereals) also makes grain forms.
    */
-  bases?: Record<string, { grain?: boolean; source: string }>;
+  bases?: Record<string, { grain?: boolean; protein?: boolean; source: string }>;
   /** Forms only a cereal or pseudo-cereal is made into: "Vollkorn". */
   grainForms?: string[];
-  /** "Eiweiß", "Protein": right after a base in the same word they name that base's protein. */
+  /** "Protein", "Eiweiß": right after a base in the same word they name that base's protein. */
   proteins?: string[];
+  /**
+   * Protein words that can also mean egg white ("Eiweiß"): protein only after a grain or a base
+   * marked `protein`, since "Kokoseiweiß" in macaroons is egg white.
+   */
+  eggWhite?: string[];
   /** Class names that can hide an allergen ("Ölsaaten", "Protein"): known only to be refused. */
   refused?: string[];
   /** Citation of each source, by key. */

@@ -37,8 +37,10 @@ interface Entry {
   grainForm?: true;
   /** What a form can be made of: "Kokos" (Kokosgrieß), "Mais"; a grain also for grain forms. */
   base?: "base" | "grain";
-  /** "Eiweiß", "Protein": right after a base in the same word, that base's protein. */
-  protein?: true;
+  /** "Protein", "Eiweiß": right after such a base in the same word, that base's protein. */
+  protein?: "base" | "proteinBase";
+  /** A base whose protein is sold as "…eiweiß": grains, legumes, potato, soy. */
+  proteinBase?: true;
   /** A class name that can hide an allergen ("Ölsaaten"): known only to be refused. */
   refused?: true;
 }
@@ -66,14 +68,16 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
   const entries = new Map<string, Entry>();
   const grainForms = new Set((vocabulary.grainForms ?? []).map(normalizeTerm));
   const proteins = new Set((vocabulary.proteins ?? []).map(normalizeTerm));
+  const eggWhite = new Set((vocabulary.eggWhite ?? []).map(normalizeTerm));
   const add = (term: string, entry: Entry) => {
     const key = normalizeTerm(term);
     const base = vocabulary.bases?.[term];
     entries.set(key, {
       ...entry,
       ...(base && { base: base.grain ? "grain" : "base" }),
+      ...((base?.grain || base?.protein) && { proteinBase: true }),
       ...(entry.form && grainForms.has(key) && { grainForm: true }),
-      ...(proteins.has(key) && { protein: true }),
+      ...(proteins.has(key) && { protein: eggWhite.has(key) ? "proteinBase" : "base" }),
     });
   };
   for (const term of vocabulary.neutral) add(term, { allergens: [] });
@@ -128,6 +132,7 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
     const plain: [boolean[], boolean[]] = [[true], [true]];
     // Every split reaching a position got there by a base: "Linsen" before "eiweiß".
     const afterBase: (boolean | undefined)[] = [false];
+    const afterProteinBase: (boolean | undefined)[] = [false];
     const pieces: Found[] = [];
     const bare: Found[] = [];
     for (let start = 0; start < word.length; start++) {
@@ -136,11 +141,14 @@ export function createAllergenDetector(vocabulary: AllergenVocabulary) {
         const { entry, end } = found;
         reached[end] = true;
         afterBase[end] = (afterBase[end] ?? true) && entry.base !== undefined;
+        afterProteinBase[end] = (afterProteinBase[end] ?? true) && entry.proteinBase === true;
         for (const level of LEVELS) {
           if (plain[level][start] && !cancels(entry, level)) plain[level][end] = true;
         }
         const level = levelOf(entry);
-        if (entry.protein && afterBase[start]) continue;
+        // "Linseneiweiß" is protein, "Kokoseiweiß" may be egg white (macaroons): in doubt, egg.
+        const after = entry.protein === "proteinBase" ? afterProteinBase : afterBase;
+        if (entry.protein && after[start]) continue;
         if (entry.refused) return undefined;
         if (!entry.form) pieces.push(found);
         else if (plain[level][start] && open[level][end]) bare.push(found);
